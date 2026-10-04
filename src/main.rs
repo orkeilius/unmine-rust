@@ -1,7 +1,7 @@
 use macroquad::prelude::*;
 
 mod minesweeper;
-
+pub mod geometry;
 
 #[macroquad::main("MyGame")]
 async fn main() {

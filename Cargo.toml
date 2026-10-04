@@ -5,7 +5,7 @@ edition = "2024"
 
 [dependencies]
 macroquad = "0.4.16"
-rand = "0.10.3"
+num-traits = "0.2.19"
 
 # Enable a small amount of optimization in the dev profile.
 [profile.dev]
