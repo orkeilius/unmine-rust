@@ -1,17 +1,23 @@
-use macroquad::prelude::*;
+use crate::geometry::vector::{Chunk2dVec, Global2dVec, Position};
+use crate::minesweeper::Chunk;
+use crate::rendering::Renderer;
+use macroquad::prelude::{BLACK, clear_background, next_frame};
 
-mod minesweeper;
 pub mod geometry;
+mod minesweeper;
+pub mod rendering;
 
 #[macroquad::main("MyGame")]
 async fn main() {
+    let chunk = Chunk::new(Chunk2dVec::new(255, 255), Global2dVec::new(0, 0), 0.5, 0);
+    let mut renderer = Renderer::default();
     loop {
-        clear_background(RED);
+        clear_background(BLACK);
 
-        draw_line(40.0, 40.0, 100.0, 200.0, 15.0, BLUE);
-        draw_rectangle(screen_width() / 2.0 - 60.0, 100.0, 120.0, 60.0, GREEN);
+        renderer.render_chunk(&chunk);
 
-        draw_text("Hello, Macroquad!", 20.0, 20.0, 30.0, DARKGRAY);
-
-        next_frame().await
-    }}
+        renderer.camera.zoom -= 0.01;
+        //renderer.camera.position.y += 1;
+        next_frame().await;
+    }
+}

@@ -5,10 +5,10 @@ const CHUNK_SIZE: usize = u8::MAX as usize;
 
 pub struct Chunk {
     table: [[CellInternal; CHUNK_SIZE]; CHUNK_SIZE],
-    size: Chunk2dVec,
-    chuck_position: Global2dVec,
-    mine_density: f32,
-    seed: u64,
+    pub size: Chunk2dVec,
+    pub chuck_position: Global2dVec,
+    pub mine_density: f32,
+    pub seed: u64,
 }
 
 #[derive(Copy, Clone, Default)]
@@ -17,9 +17,9 @@ struct CellInternal {
 }
 
 #[derive(Debug)]
-struct Cell {
-    is_discover: bool,
-    is_mine: bool,
+pub struct Cell {
+    pub is_discover: bool,
+    pub is_mine: bool,
 }
 
 impl Chunk {
@@ -39,7 +39,7 @@ impl Chunk {
     }
 
     pub fn get_cell(&self, pos: Chunk2dVec) -> Cell {
-        let mut cell: CellInternal = self.table[pos.x() as usize][pos.y() as usize];
+        let cell: CellInternal = self.table[pos.x() as usize][pos.y() as usize];
         if !self.size.is_in_bounds(&pos) {
             return Cell {
                 is_discover: false,
@@ -126,7 +126,12 @@ mod tests {
         #[test]
         fn return_density_return_good_nb_bob() {
             let size = u8::MAX as isize;
-            let chunk = Chunk::new(Chunk2dVec::new(size as u8, size as u8), Global2dVec::new(0, 0), 0.50, 1);
+            let chunk = Chunk::new(
+                Chunk2dVec::new(size as u8, size as u8),
+                Global2dVec::new(0, 0),
+                0.50,
+                1,
+            );
 
             let mut nb_mine: isize = 0;
 

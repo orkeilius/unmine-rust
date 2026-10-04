@@ -12,13 +12,13 @@ pub trait Position {
         self.x() >= other.x() && self.y() >= other.y()
     }
 
-    fn scalar_multiply(&self, scalar: f64) -> Self where Self: Sized {
-        let x_f64: f64 = NumCast::from(self.x()).unwrap();
-        let y_f64: f64 = NumCast::from(self.y()).unwrap();
+    fn scalar_multiply(&self, scalar: f32) -> Self where Self: Sized {
+        let x_f32: f32 = NumCast::from(self.x()).unwrap();
+        let y_f32: f32 = NumCast::from(self.y()).unwrap();
 
         Self::new(
-            NumCast::from(x_f64 * scalar).unwrap(),
-            NumCast::from(y_f64 * scalar).unwrap()
+            NumCast::from(x_f32 * scalar).unwrap(),
+            NumCast::from(y_f32 * scalar).unwrap()
         )
     }
 }
@@ -34,8 +34,8 @@ impl Sub for Global2dVec {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Global2dVec {
-    x:isize,
-    y:isize,
+    pub x:isize,
+    pub y:isize,
 }
 
 impl Position for Global2dVec {
@@ -51,8 +51,8 @@ impl Position for Global2dVec {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Chunk2dVec {
-    x: u8,
-    y: u8
+    pub x: u8,
+    pub y: u8
 }
 impl Position for Chunk2dVec {
     type Coord = u8;
@@ -66,7 +66,7 @@ impl Position for Chunk2dVec {
 
 impl Chunk2dVec {
     pub fn to_global(&self, chunk_position: &Global2dVec) -> Global2dVec {
-        let cell_position_of_chunk =  chunk_position.scalar_multiply(255f64);
+        let cell_position_of_chunk =  chunk_position.scalar_multiply(255f32);
         Global2dVec {
             x: cell_position_of_chunk.x() + self.x() as isize,
             y: cell_position_of_chunk.y() + self.y() as isize
