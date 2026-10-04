@@ -1,5 +1,5 @@
+use crate::geometry::vector::{Chunk2dVec, Global2dVec, Position};
 use std::hash::{DefaultHasher, Hash, Hasher};
-use crate::geometry::{Chunk2dVec, Global2dVec, Position};
 
 const CHUNK_SIZE: usize = u8::MAX as usize;
 

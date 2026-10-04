@@ -1,8 +1,9 @@
 use std::fmt::Debug;
-use num_traits::Num;
+use std::ops::Sub;
+use num_traits::{Num, NumCast};
 
 pub trait Position {
-    type Coord: Num + Copy + PartialOrd + Debug;
+    type Coord: Num + NumCast + Copy + PartialOrd + Debug;
     fn x(&self) -> Self::Coord;
     fn y(&self) -> Self::Coord;
     fn new(x: Self::Coord, y: Self::Coord) -> Self;
@@ -11,12 +12,27 @@ pub trait Position {
         self.x() >= other.x() && self.y() >= other.y()
     }
 
-    fn scalar_multiply(&self, number: Self::Coord ) -> Self where Self: Sized {
-        Self::new(self.x() * number, self.y() * number)
+    fn scalar_multiply(&self, scalar: f64) -> Self where Self: Sized {
+        let x_f64: f64 = NumCast::from(self.x()).unwrap();
+        let y_f64: f64 = NumCast::from(self.y()).unwrap();
+
+        Self::new(
+            NumCast::from(x_f64 * scalar).unwrap(),
+            NumCast::from(y_f64 * scalar).unwrap()
+        )
     }
 }
+impl Sub for Global2dVec {
+    type Output = Self;
+    fn sub(self, other: Self) -> Self::Output {
+        Self::new(self.x - other.x, self.y - other.y)
+
+    }
 
 
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Global2dVec {
     x:isize,
     y:isize,
@@ -33,6 +49,7 @@ impl Position for Global2dVec {
 }
 
 
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Chunk2dVec {
     x: u8,
     y: u8
@@ -49,7 +66,7 @@ impl Position for Chunk2dVec {
 
 impl Chunk2dVec {
     pub fn to_global(&self, chunk_position: &Global2dVec) -> Global2dVec {
-        let cell_position_of_chunk =  chunk_position.scalar_multiply(255);
+        let cell_position_of_chunk =  chunk_position.scalar_multiply(255f64);
         Global2dVec {
             x: cell_position_of_chunk.x() + self.x() as isize,
             y: cell_position_of_chunk.y() + self.y() as isize
