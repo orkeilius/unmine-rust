@@ -48,7 +48,6 @@ impl Position for Global2dVec {
 
 }
 
-
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Chunk2dVec {
     pub x: u8,
@@ -71,5 +70,33 @@ impl Chunk2dVec {
             x: cell_position_of_chunk.x() + self.x() as isize,
             y: cell_position_of_chunk.y() + self.y() as isize
         }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Screen2dVec {
+    pub x: f32,
+    pub y: f32
+}
+impl Position for Screen2dVec {
+    type Coord = f32;
+    fn x(&self) ->  f32 { self.x }
+    fn y(&self) ->  f32 { self.y }
+
+    fn new(x: Self::Coord, y: Self::Coord) -> Self {
+        Screen2dVec { x, y }
+    }
+}
+
+impl Sub for Screen2dVec {
+    type Output = Self;
+
+    fn sub(self, other: Self) -> Self::Output {
+        Self::new(self.x - other.x, self.y - other.y)
+    }
+}
+impl From<Global2dVec> for Screen2dVec {
+    fn from(value: Global2dVec) -> Self {
+        Screen2dVec::new(value.x as f32, value.y as f32)
     }
 }
