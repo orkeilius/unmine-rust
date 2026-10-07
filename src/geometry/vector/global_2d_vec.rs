@@ -1,0 +1,28 @@
+use std::ops::Sub;
+use crate::geometry::vector::position::Position;
+
+impl Sub for Global2dVec {
+    type Output = Self;
+    fn sub(self, other: Self) -> Self::Output {
+        Self::new(self.x - other.x, self.y - other.y)
+
+    }
+
+
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Global2dVec {
+    pub x:isize,
+    pub y:isize,
+}
+
+impl Position for Global2dVec {
+    type Coord = isize;
+    fn x(&self) ->  isize { self.x }
+    fn y(&self) ->  isize { self.y }
+    fn new(x: isize, y: isize) -> Self {
+        Global2dVec { x, y }
+    }
+
+}

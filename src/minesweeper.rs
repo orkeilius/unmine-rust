@@ -1,5 +1,7 @@
-use crate::geometry::vector::{Chunk2dVec, Global2dVec, Position};
 use std::hash::{DefaultHasher, Hash, Hasher};
+use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
+use crate::geometry::vector::global_2d_vec::Global2dVec;
+use crate::geometry::vector::position::Position;
 
 const CHUNK_SIZE: usize = u8::MAX as usize;
 
@@ -70,6 +72,7 @@ impl Chunk {
 mod tests {
     use super::*;
     use std::assert_matches;
+    use crate::geometry::vector::position::Position;
 
     #[test]
     fn get_cell() {
@@ -92,6 +95,7 @@ mod tests {
     }
 
     mod calculate_cell_mine {
+        use crate::geometry::vector::position::Position;
         use super::*;
         #[test]
         fn return_true_on_full() {

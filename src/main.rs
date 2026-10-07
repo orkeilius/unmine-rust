@@ -1,8 +1,10 @@
 use macroquad::prelude::*;
-use crate::geometry::vector::{Chunk2dVec, Global2dVec, Position};
 use crate::minesweeper::Chunk;
 use crate::rendering::Renderer;
 use macroquad::prelude::{BLACK, clear_background, next_frame};
+use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
+use crate::geometry::vector::global_2d_vec::Global2dVec;
+use crate::geometry::vector::position::Position;
 
 pub mod geometry;
 mod minesweeper;

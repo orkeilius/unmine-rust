@@ -1,9 +1,12 @@
-use crate::geometry::vector::{Global2dVec, Position, Screen2dVec};
+use crate::geometry::vector::global_2d_vec::Global2dVec;
+use crate::geometry::vector::position::Position;
+use crate::geometry::vector::screen_2d_vec::Screen2dVec;
 
 pub struct Camera {
     pub position: Screen2dVec,
     pub zoom: f32,
 }
+
 impl Default for Camera {
     fn default() -> Camera {
         Camera {

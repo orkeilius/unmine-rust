@@ -1,6 +1,8 @@
 use macroquad::color::BLACK;
 use macroquad::prelude::{clear_background, next_frame};
-use crate::geometry::vector::{Chunk2dVec, Global2dVec, Position};
+use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
+use crate::geometry::vector::global_2d_vec::Global2dVec;
+use crate::geometry::vector::position::Position;
 use crate::minesweeper::Chunk;
 use crate::rendering::Renderer;
 

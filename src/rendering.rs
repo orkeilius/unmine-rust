@@ -1,8 +1,10 @@
 use crate::geometry::camera::Camera;
-use crate::geometry::vector::{Chunk2dVec, Position};
 use crate::minesweeper::{Cell, Chunk};
 use macroquad::color::{GRAY, RED, WHITE};
 use macroquad::prelude::{Color, draw_rectangle};
+use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
+use crate::geometry::vector::position::Position;
+use crate::geometry::vector::screen_2d_vec::Screen2dVec;
 
 #[derive(Default)]
 pub struct Renderer {
