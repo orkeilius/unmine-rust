@@ -1,3 +1,4 @@
+use macroquad::prelude::*;
 use crate::geometry::vector::{Chunk2dVec, Global2dVec, Position};
 use crate::minesweeper::Chunk;
 use crate::rendering::Renderer;
@@ -6,9 +7,29 @@ use macroquad::prelude::{BLACK, clear_background, next_frame};
 pub mod geometry;
 mod minesweeper;
 pub mod rendering;
+pub mod benchmark;
 
-#[macroquad::main("MyGame")]
+fn window_conf() -> Conf {
+    Conf {
+        sample_count: 0,
+        platform: miniquad::conf::Platform {
+            swap_interval: Some(0), // 0: unlimited fps
+            ..Default::default()
+        },
+        ..Default::default()
+    }
+}
+
+#[macroquad::main(window_conf)]
 async fn main() {
+    #[cfg(feature = "benchmark")]
+    benchmark::rendering::unzoom().await;
+
+    #[cfg(not(feature = "benchmark"))]
+    game_loop().await;
+}
+
+async fn game_loop() {
     let chunk = Chunk::new(Chunk2dVec::new(255, 255), Global2dVec::new(0, 0), 0.5, 0);
     let mut renderer = Renderer::default();
     loop {
@@ -16,8 +37,9 @@ async fn main() {
 
         renderer.render_chunk(&chunk);
 
-        renderer.camera.zoom -= 0.01;
+        renderer.camera.zoom -= 0.001;
         //renderer.camera.position.y += 1;
+        macroquad_profiler::profiler(Default::default());
         next_frame().await;
     }
 }

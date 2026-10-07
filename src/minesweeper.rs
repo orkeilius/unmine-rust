@@ -49,7 +49,7 @@ impl Chunk {
 
         Cell {
             is_discover: cell.is_discover,
-            is_mine: self.calculate_cell_mine(pos),
+            is_mine: self.calculate_cell_mine(pos), //TODO: this take 2ms per chunk rendering
         }
     }
 
@@ -62,7 +62,6 @@ impl Chunk {
         self.seed.hash(&mut hasher);
 
         let float_hash = hasher.finish() as f32 / u64::MAX as f32;
-        //println!("hash for cell ({},{}) -> {}",cell_pos.0,cell_pos.1,float_hash);
         float_hash < self.mine_density
     }
 }
