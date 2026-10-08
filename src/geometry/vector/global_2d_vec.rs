@@ -1,5 +1,6 @@
 use std::ops::Sub;
 use crate::geometry::vector::position::Position;
+use crate::geometry::vector::screen_2d_vec::Screen2dVec;
 
 impl Sub for Global2dVec {
     type Output = Self;
@@ -25,4 +26,10 @@ impl Position for Global2dVec {
         Global2dVec { x, y }
     }
 
+}
+
+impl From<Screen2dVec> for Global2dVec {
+    fn from(value: Screen2dVec) -> Self {
+        Global2dVec::new(value.x.floor() as isize, value.y.floor() as isize)
+    }
 }

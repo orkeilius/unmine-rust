@@ -31,3 +31,8 @@ impl From<Global2dVec> for Screen2dVec {
         Screen2dVec::new(value.x as f32, value.y as f32)
     }
 }
+impl From<(f32,f32)> for Screen2dVec {
+    fn from(value: (f32,f32)) -> Self {
+        Screen2dVec::new(value.0, value.1)
+    }
+}

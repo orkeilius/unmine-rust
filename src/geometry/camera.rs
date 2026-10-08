@@ -20,4 +20,8 @@ impl Camera {
     pub fn get_screen_space_position(&self, game_position: Global2dVec) -> Screen2dVec {
         (Screen2dVec::from(game_position) - self.position).scalar_multiply(self.zoom)
     }
+
+    pub fn get_nearest_world_position(&self, screen_position: Screen2dVec) -> Global2dVec {
+        Global2dVec::from(screen_position.scalar_multiply(1.0/self.zoom) - self.position)
+    }
 }
