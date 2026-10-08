@@ -4,7 +4,6 @@ use macroquad::color::{GRAY, RED, WHITE};
 use macroquad::prelude::{Color, draw_rectangle};
 use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::position::Position;
-use crate::geometry::vector::screen_2d_vec::Screen2dVec;
 
 #[derive(Default)]
 pub struct Renderer {
@@ -26,8 +25,8 @@ impl Renderer {
             .camera
             .get_screen_space_position(pos.to_global(&chunk.chuck_position));
         draw_rectangle(
-            screen_pos.x() as f32,
-            screen_pos.y() as f32,
+            screen_pos.x(),
+            screen_pos.y(),
             self.camera.zoom,
             self.camera.zoom,
             Self::get_cell_color(&chunk.get_cell(pos)),

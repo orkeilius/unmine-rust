@@ -100,6 +100,7 @@ mod tests {
         #[test]
         fn return_true_on_full() {
             let chunk = Chunk::new(Chunk2dVec::new(10, 10), Global2dVec::new(10, 10), 1.0, 0);
+            assert!(chunk.calculate_cell_mine(Chunk2dVec::new(4, 5)));
         }
         #[test]
         fn return_false_on_empty() {
@@ -112,7 +113,7 @@ mod tests {
             let chunk = Chunk::new(Chunk2dVec::new(10, 10), Global2dVec::new(10, 10), 0.5, 0);
             let value = chunk.calculate_cell_mine(Chunk2dVec::new(5, 5));
 
-            for i in 0..100 {
+            for _ in 0..100 {
                 assert_eq!(chunk.calculate_cell_mine(Chunk2dVec::new(5, 5)), value);
             }
         }

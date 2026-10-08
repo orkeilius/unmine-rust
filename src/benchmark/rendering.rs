@@ -9,7 +9,7 @@ use crate::rendering::Renderer;
 pub async fn unzoom() {
     let chunk = Chunk::new(Chunk2dVec::new(255, 255), Global2dVec::new(0, 0), 0.5, 0);
     let mut renderer = Renderer::default();
-    for i in 1..10000000 {
+    for _ in 1..10000 {
         clear_background(BLACK);
 
         renderer.render_chunk(&chunk);
