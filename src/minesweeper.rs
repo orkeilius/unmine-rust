@@ -16,11 +16,13 @@ pub struct Chunk {
 #[derive(Copy, Clone, Default)]
 struct CellInternal {
     is_discover: bool,
+    flagged: bool,
 }
 
 #[derive(Debug)]
 pub struct Cell {
     pub is_discover: bool,
+    pub flagged: bool,
     pub is_mine: bool,
 }
 
@@ -46,12 +48,14 @@ impl Chunk {
             return Cell {
                 is_discover: false,
                 is_mine: false,
+                flagged: false,
             };
         }
 
         Cell {
             is_discover: cell.is_discover,
             is_mine: self.calculate_cell_mine(pos), //TODO: this take 2ms per chunk rendering
+            flagged: cell.flagged,
         }
     }
 
@@ -82,14 +86,16 @@ mod tests {
             chunk.get_cell(Chunk2dVec::new(1, 1)),
             Cell {
                 is_discover: false,
-                is_mine: true
+                is_mine: true,
+                flagged: false,
             }
         );
         assert_matches!(
             chunk.get_cell(Chunk2dVec::new(10, 24)),
             Cell {
                 is_discover: false,
-                is_mine: false
+                is_mine: false,
+                flagged: false,
             }
         );
     }
