@@ -1,6 +1,6 @@
-use macroquad::color::{RED, WHITE};
+use macroquad::color::{GRAY, RED, WHITE};
 use macroquad::prelude::{Color, draw_rectangle};
-use crate::data::cell::Cell;
+use crate::data::cell::{Cell, CellState};
 use crate::data::chunk::Chunk;
 use crate::geometry::camera::Camera;
 use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
@@ -36,11 +36,10 @@ impl Renderer {
     }
 
     fn get_cell_color(cell: &Cell) -> Color {
-        if !cell.is_discover {
-            //TODO : uncomment this (for debug)
-            //return GRAY;
+        if !(cell.state() == CellState::Discovered) {
+            return GRAY;
         }
-        if cell.is_mine {
+        if cell.is_mine() {
             return RED;
         }
         WHITE

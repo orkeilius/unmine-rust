@@ -4,11 +4,13 @@ use crate::rendering::Renderer;
 use data::game_state::GameState;
 use macroquad::prelude::*;
 use macroquad::prelude::{BLACK, clear_background, next_frame};
+use crate::input::handle_input;
 
 pub mod geometry;
 pub mod rendering;
 pub mod benchmark;
 pub mod data;
+pub mod input;
 
 fn window_conf() -> Conf {
     Conf {
@@ -36,9 +38,11 @@ async fn game_loop() {
     loop {
         clear_background(BLACK);
 
-        renderer.render_chunk(&game_state.get_chunk(Global2dVec::new(0, 0)), &game_state.camera);
+        handle_input(&mut game_state);
 
-        game_state.camera.zoom -= 0.01;
+        renderer.render_chunk(&game_state.get_chunk(Global2dVec::new(0, 0)).borrow(), &game_state.camera);
+
+        game_state.camera.zoom -= 0.0001;
         //renderer.camera.position.y += 1;
         macroquad_profiler::profiler(Default::default());
         next_frame().await;

@@ -1,4 +1,4 @@
-use crate::data::cell::Cell;
+use crate::data::cell::{Cell, CellState};
 use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
@@ -7,18 +7,14 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 const CHUNK_SIZE: usize = u8::MAX as usize;
 
 pub struct Chunk {
-    table: [[CellInternal; CHUNK_SIZE]; CHUNK_SIZE],
+    table: [[CellState; CHUNK_SIZE]; CHUNK_SIZE],
     pub size: Chunk2dVec,
     pub chuck_position: Global2dVec,
     pub mine_density: f32,
     pub seed: u64,
 }
 
-#[derive(Copy, Clone, Default)]
-struct CellInternal {
-    is_discover: bool,
-    flagged: bool,
-}
+
 
 impl Chunk {
     pub fn new(
@@ -28,7 +24,7 @@ impl Chunk {
         seed: u64,
     ) -> Chunk {
         Chunk {
-            table: [[CellInternal::default(); CHUNK_SIZE]; CHUNK_SIZE],
+            table: [[CellState::default(); CHUNK_SIZE]; CHUNK_SIZE],
             chuck_position: chunk_position,
             mine_density,
             size,
@@ -36,21 +32,27 @@ impl Chunk {
         }
     }
 
+    pub fn discover_cell(&mut self, pos: Chunk2dVec) {
+        self.table[pos.x as usize][pos.y as usize] = CellState::Discovered;
+    }
+
+    pub fn flag_cell(&mut self, pos: Chunk2dVec) {
+        self.table[pos.x as usize][pos.y as usize] = CellState::Flagged;
+    }
+
     pub fn get_cell(&self, pos: Chunk2dVec) -> Cell {
-        let cell: CellInternal = self.table[pos.x() as usize][pos.y() as usize];
         if !self.size.is_in_bounds(&pos) {
-            return Cell {
-                is_discover: false,
-                is_mine: false,
-                flagged: false,
-            };
+            return Cell::new (
+                CellState::Hidden,
+                false,
+            );
         }
 
-        Cell {
-            is_discover: cell.is_discover,
-            is_mine: self.calculate_cell_mine(pos), //TODO: this take 2ms per chunk rendering
-            flagged: cell.flagged,
-        }
+        let cell_state = self.table[pos.x() as usize][pos.y() as usize];
+        Cell::new(
+            cell_state,
+            self.calculate_cell_mine(pos), //TODO: this take 2ms per chunk rendering
+        )
     }
 
     pub fn calculate_cell_mine(&self, cell_pos: Chunk2dVec) -> bool {
@@ -76,21 +78,19 @@ mod tests {
     fn get_cell() {
         let chunk = Chunk::new(Chunk2dVec::new(10, 10), Global2dVec::new(10, 10), 1.0, 0);
 
-        assert_matches!(
+        assert_eq!(
             chunk.get_cell(Chunk2dVec::new(1, 1)),
-            Cell {
-                is_discover: false,
-                is_mine: true,
-                flagged: false,
-            }
+            Cell::new(
+                CellState::Hidden,
+                true
+            )
         );
-        assert_matches!(
+        assert_eq!(
             chunk.get_cell(Chunk2dVec::new(10, 24)),
-            Cell {
-                is_discover: false,
-                is_mine: false,
-                flagged: false,
-            }
+            Cell::new(
+                CellState::Hidden,
+                false
+            )
         );
     }
 
