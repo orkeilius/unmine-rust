@@ -32,14 +32,14 @@ async fn main() {
 }
 
 async fn game_loop() {
-    let mut game_chunk = GameState::new(Global2dVec::new(255, 255), 0, 0.5);
-    let mut renderer = Renderer::default();
+    let mut game_state = GameState::new(Global2dVec::new(255, 255), 0, 0.5);
+    let renderer = Renderer::default();
     loop {
         clear_background(BLACK);
 
-        renderer.render_chunk(game_chunk.get_chunk(Global2dVec::new(0, 0)));
+        renderer.render_chunk(&game_state.get_chunk(Global2dVec::new(0, 0)), &game_state.camera);
 
-        renderer.camera.zoom -= 0.01;
+        game_state.camera.zoom -= 0.01;
         //renderer.camera.position.y += 1;
         macroquad_profiler::profiler(Default::default());
         next_frame().await;

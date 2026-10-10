@@ -4,13 +4,16 @@ use crate::geometry::vector::position::Position;
 use crate::minesweeper::Chunk;
 use std::cmp::{min};
 use std::collections::HashMap;
+use std::rc::Rc;
+use crate::geometry::camera::Camera;
 
 pub struct GameState {
     pub size: Global2dVec, // size extend in positive and negative
     pub seed: u64,
     pub nb_cell_discover: u128,
     pub mine_density: f32,
-    chunks: HashMap<Global2dVec, Chunk>,
+    pub camera: Camera,
+    chunks: HashMap<Global2dVec, Rc<Chunk>>,
 }
 
 impl GameState {
@@ -21,15 +24,16 @@ impl GameState {
             mine_density,
             nb_cell_discover: 0,
             chunks: Default::default(),
+            camera: Default::default(),
         }
     }
 
-    pub fn get_chunk(&mut self, position: Global2dVec) -> &Chunk {
+    pub fn get_chunk(&mut self, position: Global2dVec) -> Rc<Chunk> {
         if !self.chunks.contains_key(&position) {
             let new_chunck: Chunk = self.generate_chunk(position);
-            self.chunks.insert(position, new_chunck);
+            self.chunks.insert(position, Rc::from(new_chunck));
         }
-        self.chunks.get(&position).unwrap()
+        self.chunks.get(&position).unwrap().clone()
     }
     fn generate_chunk(&mut self, position: Global2dVec) -> Chunk {
         let max_cell_position = position.scalar_multiply(255.0);
