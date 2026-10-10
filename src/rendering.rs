@@ -1,12 +1,14 @@
-use crate::geometry::camera::Camera;
-use crate::minesweeper::{Cell, Chunk};
 use macroquad::color::{RED, WHITE};
 use macroquad::prelude::{Color, draw_rectangle};
+use crate::data::cell::Cell;
+use crate::data::chunk::Chunk;
+use crate::geometry::camera::Camera;
 use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::position::Position;
 
 #[derive(Default)]
-pub struct Renderer {}
+pub struct Renderer {
+}
 
 const MOUSE_OVER_COLOR: Color = Color::new(0.5, 0.5, 0.5, 0.5);
 

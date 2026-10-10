@@ -1,7 +1,8 @@
-use std::hash::{DefaultHasher, Hash, Hasher};
+use crate::data::cell::Cell;
 use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
+use std::hash::{DefaultHasher, Hash, Hasher};
 
 const CHUNK_SIZE: usize = u8::MAX as usize;
 
@@ -17,13 +18,6 @@ pub struct Chunk {
 struct CellInternal {
     is_discover: bool,
     flagged: bool,
-}
-
-#[derive(Debug)]
-pub struct Cell {
-    pub is_discover: bool,
-    pub flagged: bool,
-    pub is_mine: bool,
 }
 
 impl Chunk {
@@ -75,8 +69,8 @@ impl Chunk {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::assert_matches;
     use crate::geometry::vector::position::Position;
+    use std::assert_matches;
 
     #[test]
     fn get_cell() {
@@ -101,8 +95,8 @@ mod tests {
     }
 
     mod calculate_cell_mine {
-        use crate::geometry::vector::position::Position;
         use super::*;
+        use crate::geometry::vector::position::Position;
         #[test]
         fn return_true_on_full() {
             let chunk = Chunk::new(Chunk2dVec::new(10, 10), Global2dVec::new(10, 10), 1.0, 0);

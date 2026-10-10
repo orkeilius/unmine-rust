@@ -1,11 +1,11 @@
-use macroquad::color::BLACK;
-use macroquad::prelude::{clear_background, next_frame};
-use crate::game_state::GameState;
+use crate::data::chunk::Chunk;
 use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
-use crate::minesweeper::Chunk;
 use crate::rendering::Renderer;
+use macroquad::color::BLACK;
+use macroquad::prelude::{clear_background, next_frame};
+use crate::data::game_state::GameState;
 
 pub async fn unzoom() {
     let chunk = Chunk::new(Chunk2dVec::new(255, 255), Global2dVec::new(0, 0), 0.5, 0);

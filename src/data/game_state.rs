@@ -1,8 +1,8 @@
+use crate::data::chunk::Chunk;
 use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
-use crate::minesweeper::Chunk;
-use std::cmp::{min};
+use std::cmp::min;
 use std::collections::HashMap;
 use std::rc::Rc;
 use crate::geometry::camera::Camera;

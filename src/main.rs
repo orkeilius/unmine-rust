@@ -1,15 +1,14 @@
-use macroquad::prelude::*;
-use crate::rendering::Renderer;
-use macroquad::prelude::{BLACK, clear_background, next_frame};
-use crate::game_state::GameState;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
+use crate::rendering::Renderer;
+use data::game_state::GameState;
+use macroquad::prelude::*;
+use macroquad::prelude::{BLACK, clear_background, next_frame};
 
 pub mod geometry;
-mod minesweeper;
 pub mod rendering;
 pub mod benchmark;
-pub mod game_state;
+pub mod data;
 
 fn window_conf() -> Conf {
     Conf {
