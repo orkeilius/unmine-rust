@@ -13,7 +13,7 @@ pub fn handle_input(state: &mut GameState){
 }
 
 fn handle_discovering(pos: Global2dVec, state: &mut GameState) {
-    state.discover_cell(pos)
+    state.map.discover_cell(pos)
 }
 
 fn handle_flaging(pos: Global2dVec) {

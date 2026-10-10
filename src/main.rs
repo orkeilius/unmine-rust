@@ -4,6 +4,7 @@ use crate::rendering::Renderer;
 use data::game_state::GameState;
 use macroquad::prelude::*;
 use macroquad::prelude::{BLACK, clear_background, next_frame};
+use macroquad::telemetry::ZoneGuard;
 use crate::input::handle_input;
 
 pub mod geometry;
@@ -36,13 +37,15 @@ async fn game_loop() {
     let mut game_state = GameState::new(Global2dVec::new(255, 255), 0, 0.5);
     let renderer = Renderer::default();
     loop {
+        let guard = ZoneGuard::new("main");
         clear_background(BLACK);
 
         handle_input(&mut game_state);
 
-        renderer.render_chunk(&game_state.get_chunk(Global2dVec::new(0, 0)).borrow(), &game_state.camera);
+        renderer.render_map(&mut game_state.map, &game_state.camera);
 
-        game_state.camera.zoom -= 0.0001;
+        game_state.camera.zoom -= 0.01;
+        std::mem::drop(guard);
         //renderer.camera.position.y += 1;
         macroquad_profiler::profiler(Default::default());
         next_frame().await;

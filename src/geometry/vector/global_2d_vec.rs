@@ -12,7 +12,7 @@ impl Sub for Global2dVec {
 
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct Global2dVec {
     pub x:isize,
     pub y:isize,

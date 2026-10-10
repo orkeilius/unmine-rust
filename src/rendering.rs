@@ -1,9 +1,11 @@
+use std::iter::Map;
 use macroquad::color::{GRAY, RED, WHITE};
 use macroquad::prelude::{Color, draw_rectangle};
+use macroquad::telemetry::ZoneGuard;
 use crate::data::cell::{Cell, CellState};
-use crate::data::chunk::Chunk;
+use crate::data::game_map::GameMap;
 use crate::geometry::camera::Camera;
-use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
+use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
 
 #[derive(Default)]
@@ -13,19 +15,22 @@ pub struct Renderer {
 const MOUSE_OVER_COLOR: Color = Color::new(0.5, 0.5, 0.5, 0.5);
 
 impl Renderer {
-    pub fn render_chunk(&self, chunk: &Chunk, camera: &Camera) {
-        for x in 0..chunk.size.x() {
-            for y in 0..chunk.size.y() {
-                let pos = Chunk2dVec::new(x, y);
+    pub fn render_map(&self, chunk: &mut GameMap, camera: &Camera) {
+        let guard = ZoneGuard::new("map rendering");
+        for x in 0..chunk.size.x {
+            for y in 0..chunk.size.y {
+                let pos = Global2dVec::new(x, y);
                 self.render_cell(pos, chunk, camera);
             }
         }
+
+        drop(guard);
         self.render_hover_mouse(camera);
     }
 
-    fn render_cell(&self, pos: Chunk2dVec, chunk: &Chunk, camera: &Camera) {
+    fn render_cell(&self, pos: Global2dVec, chunk: &mut GameMap, camera: &Camera) {
         let screen_pos = camera
-            .get_screen_space_position(pos.to_global(&chunk.chuck_position));
+            .get_screen_space_position(pos);
         draw_rectangle(
             screen_pos.x(),
             screen_pos.y(),
@@ -37,7 +42,7 @@ impl Renderer {
 
     fn get_cell_color(cell: &Cell) -> Color {
         if !(cell.state() == CellState::Discovered) {
-            return GRAY;
+            //return GRAY;
         }
         if cell.is_mine() {
             return RED;
