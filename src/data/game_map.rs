@@ -4,11 +4,12 @@ use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
 use std::cell::RefCell;
-use std::cmp::min;
+use std::cmp::{min, PartialEq};
 use std::collections::{HashMap, VecDeque};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Add;
 use std::rc::Rc;
+use crate::data::cell_around::CellAround;
 
 #[derive(Default)]
 pub struct GameMap {
@@ -73,10 +74,12 @@ impl GameMap {
     }
 
     pub fn discover_cell(&mut self, pos: Global2dVec) {
+        if self.get_cell_state(pos) == CellState::Discovered {return}
+
         self.set_cell_state(pos, CellState::Discovered);
 
-        if self.get_nb_mine_around(pos) == 0 {
-            let neighboring_cells: Vec<_> = DISPLACEMENT_VEC
+        if self.get_nb_mine_around(pos) == CellAround::Zero {
+            let cells_to_discover: Vec<Global2dVec> = DISPLACEMENT_VEC
                 .iter()
                 .map(|displacement| pos + Global2dVec::new(displacement.0, displacement.1))
                 .filter(|displaced_pos| {
@@ -84,11 +87,19 @@ impl GameMap {
                 })
                 .collect();
 
-            for displaced_pos in neighboring_cells {
-                self.discover_cell(displaced_pos);
-            }
+            self.discovery_queue.extend(cells_to_discover);
         }
     }
+
+    pub fn resolve_discovery_queue(&mut self) {
+        let mut resolved = 0usize;
+        while let Some(position) = self.discovery_queue.pop_front() {
+            self.discover_cell(position);
+            resolved += 1;
+            if (resolved == MAX_QUEUE_WORK_BY_FRAME){break}
+        }
+    }
+
     pub fn flag_cell(&mut self, pos: Global2dVec) {
         self.set_cell_state(pos, CellState::Flagged);
     }
@@ -119,7 +130,8 @@ impl GameMap {
             .table[chunk_pos.x as usize][chunk_pos.y as usize] = state;
     }
 
-    pub fn get_nb_mine_around(&mut self, cell_pos: Global2dVec) -> u8 {
+    pub fn get_nb_mine_around(&mut self, cell_pos: Global2dVec) -> CellAround {
+        CellAround::new(
         DISPLACEMENT_VEC
             .iter()
             .map(|displacement| -> bool {
@@ -128,7 +140,7 @@ impl GameMap {
                 )
             })
             .filter(|b| *b)
-            .count() as u8
+            .count() )
     }
     pub fn is_in_bounds(&self, position: &Global2dVec) -> bool {
         position.x.abs() < self.size.x / 2 && position.y.abs() < self.size.y / 2
@@ -149,7 +161,6 @@ impl GameMap {
 mod tests {
     use super::*;
     use crate::geometry::vector::position::Position;
-    use std::assert_matches;
 
     #[test]
     fn get_cell() {
@@ -167,7 +178,6 @@ mod tests {
 
     mod calculate_cell_mine {
         use super::*;
-        use crate::geometry::vector::position::Position;
         #[test]
         fn return_true_on_full() {
             let chunk = GameMap::new(Global2dVec::new(10, 10), 0, 1.0);

@@ -36,18 +36,19 @@ impl Renderer {
             screen_pos.y(),
             camera.zoom,
             camera.zoom,
-            Self::get_cell_color(&chunk.get_cell(pos)),
+            Self::get_cell_color(pos, chunk)
         )
     }
 
-    fn get_cell_color(cell: &Cell) -> Color {
+    fn get_cell_color(pos: Global2dVec, map: &mut GameMap) -> Color {
+        let cell = map.get_cell(pos);
         if !(cell.state() == CellState::Discovered) {
             return GRAY;
         }
         if cell.is_mine() {
             return RED;
         }
-        WHITE
+        map.get_nb_mine_around(pos).color()
     }
 
     fn render_hover_mouse(&self, camera: &Camera) {
