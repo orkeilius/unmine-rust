@@ -98,6 +98,9 @@ impl GameMap {
             resolved += 1;
             if (resolved == MAX_QUEUE_WORK_BY_FRAME){break}
         }
+
+        #[cfg(feature = "debug_task")]
+        println!("cell in queue : {}",self.discovery_queue.len());
     }
 
     pub fn flag_cell(&mut self, pos: Global2dVec) {
@@ -132,6 +135,7 @@ impl GameMap {
     }
 
     pub fn get_nb_mine_around(&mut self, cell_pos: Global2dVec) -> CellAround {
+        if !self.is_in_bounds(&cell_pos) {return CellAround::Zero;}
         CellAround::new(
         DISPLACEMENT_VEC
             .iter()
