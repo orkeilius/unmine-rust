@@ -32,7 +32,7 @@ const DISPLACEMENT_VEC: [(isize, isize); 8] = [
     (1, 1),
 ];
 
-const MAX_QUEUE_WORK_BY_FRAME:usize = 1;
+const MAX_QUEUE_WORK_BY_FRAME:usize = 100;
 
 impl Add<(isize, isize)> for Global2dVec {
     type Output = Self;
@@ -106,7 +106,7 @@ impl GameMap {
 
     pub fn get_cell(&mut self, pos: Global2dVec) -> Cell {
         if !self.is_in_bounds(&pos) {
-            return Cell::new(CellState::Hidden, false);
+            return Cell::new(CellState::Discovered, false);
         }
 
         Cell::new(
@@ -115,6 +115,7 @@ impl GameMap {
         )
     }
     fn get_cell_state(&mut self, position: Global2dVec) -> CellState {
+        if !self.is_in_bounds(&position) {return CellState::Discovered;}
         let chunk_pos = Chunk2dVec::from(position);
         let chunk_position = Global2dVec::get_chunk_of_pos(position);
         self.get_chunk(chunk_position).borrow().table[chunk_pos.x as usize][chunk_pos.y as usize]
