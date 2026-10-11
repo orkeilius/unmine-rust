@@ -29,6 +29,6 @@ impl Chunk2dVec {
 
 impl From<Global2dVec> for Chunk2dVec {
     fn from(global_position: Global2dVec) -> Self {
-        Chunk2dVec::new((global_position.x % 256) as u8, (global_position.y % 256) as u8)
+        Chunk2dVec::new((global_position.x.abs() % 256) as u8, (global_position.y.abs() % 256) as u8)
     }
 }

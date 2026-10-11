@@ -36,7 +36,7 @@ impl GameMap {
         self.chunks.get(&position).unwrap().clone()
     }
     fn generate_chunk(&mut self, position: Global2dVec) -> Chunk {
-        let max_cell_position = position.scalar_multiply(255.0);
+        let max_cell_position = Global2dVec::get_chunk_of_pos(position);
         let max_size_abs = self.size.scalar_multiply(0.5);
         let chunk_size = Chunk2dVec {
             x: (min(max_size_abs.x, max_cell_position.x + 255) % 256) as u8,
@@ -44,7 +44,7 @@ impl GameMap {
         };
 
         Chunk {
-            table: [[CellState::default();CHUNK_SIZE];CHUNK_SIZE],
+            table: [[CellState::default(); CHUNK_SIZE]; CHUNK_SIZE],
             size: chunk_size,
         }
     }
@@ -70,7 +70,7 @@ impl GameMap {
     }
 
     pub fn get_cell(&mut self, pos: Global2dVec) -> Cell {
-        if !self.size.is_in_bounds(&pos) {
+        if !self.is_in_bounds(&pos) {
             return Cell::new(CellState::Hidden, false);
         }
 
@@ -78,6 +78,9 @@ impl GameMap {
             self.get_cell_state(pos),
             self.calculate_cell_mine(pos), //TODO: this take 2ms per chunk rendering
         )
+    }
+    pub fn is_in_bounds(&self, position: &Global2dVec) -> bool {
+        position.x.abs() < self.size.x / 2 && position.y.abs() < self.size.y / 2
     }
 
     pub fn calculate_cell_mine(&self, cell_pos: Global2dVec) -> bool {

@@ -2,14 +2,26 @@ use std::ops::Sub;
 use crate::geometry::vector::position::Position;
 use crate::geometry::vector::screen_2d_vec::Screen2dVec;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct Global2dVec {
+    pub x:isize,
+    pub y:isize,
+}
+
+impl Global2dVec {
+    pub fn get_chunk_of_pos(pos :Global2dVec) -> Global2dVec {
+        Global2dVec{
+            x: (pos.x as f64 / 266.0).floor() as isize,
+            y: (pos.y as f64 / 266.0).floor() as isize
+        }
+    }
+}
+
 impl Sub for Global2dVec {
     type Output = Self;
     fn sub(self, other: Self) -> Self::Output {
         Self::new(self.x - other.x, self.y - other.y)
-
     }
-
-
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
