@@ -15,4 +15,8 @@ impl GameState {
             map: GameMap::new(size, seed, mine_density),
         }
     }
+    
+    pub fn update(&mut self) {
+        self.map.resolve_discovery_queue()
+    }
 }

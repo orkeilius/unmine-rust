@@ -41,7 +41,7 @@ async fn game_loop() {
         clear_background(BLACK);
 
         handle_input(&mut game_state);
-
+        game_state.update();
         renderer.render_map(&mut game_state.map, &game_state.camera);
 
         game_state.camera.zoom -= 0.0001;

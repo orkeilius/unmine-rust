@@ -5,7 +5,7 @@ use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
 use std::cell::RefCell;
 use std::cmp::min;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Add;
 use std::rc::Rc;
@@ -17,6 +17,7 @@ pub struct GameMap {
     pub nb_cell_discover: u128,
     pub mine_density: f32,
     chunks: HashMap<Global2dVec, Rc<RefCell<Chunk>>>,
+    discovery_queue: VecDeque<Global2dVec>,
 }
 
 const DISPLACEMENT_VEC: [(isize, isize); 8] = [
@@ -29,6 +30,8 @@ const DISPLACEMENT_VEC: [(isize, isize); 8] = [
     (1, 0),
     (1, 1),
 ];
+
+const MAX_QUEUE_WORK_BY_FRAME:usize = 1;
 
 impl Add<(isize, isize)> for Global2dVec {
     type Output = Self;
