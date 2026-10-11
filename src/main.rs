@@ -34,7 +34,7 @@ async fn main() {
 }
 
 async fn game_loop() {
-    let mut game_state = GameState::new(Global2dVec::new(255, 255), 0, 0.5);
+    let mut game_state = GameState::new(Global2dVec::new(255, 255), 0, 0.1);
     let renderer = Renderer::default();
     loop {
         let guard = ZoneGuard::new("main");
@@ -44,7 +44,7 @@ async fn game_loop() {
 
         renderer.render_map(&mut game_state.map, &game_state.camera);
 
-        game_state.camera.zoom -= 0.01;
+        game_state.camera.zoom -= 0.0001;
         std::mem::drop(guard);
         //renderer.camera.position.y += 1;
         macroquad_profiler::profiler(Default::default());

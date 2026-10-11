@@ -42,7 +42,7 @@ impl Renderer {
 
     fn get_cell_color(cell: &Cell) -> Color {
         if !(cell.state() == CellState::Discovered) {
-            //return GRAY;
+            return GRAY;
         }
         if cell.is_mine() {
             return RED;

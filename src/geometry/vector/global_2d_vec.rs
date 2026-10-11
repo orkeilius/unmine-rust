@@ -1,4 +1,4 @@
-use std::ops::Sub;
+use std::ops::{Add, Sub};
 use crate::geometry::vector::position::Position;
 use crate::geometry::vector::screen_2d_vec::Screen2dVec;
 
@@ -23,11 +23,11 @@ impl Sub for Global2dVec {
         Self::new(self.x - other.x, self.y - other.y)
     }
 }
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub struct Global2dVec {
-    pub x:isize,
-    pub y:isize,
+impl Add for Global2dVec {
+    type Output = Self;
+    fn add(self, other: Self) -> Self::Output {
+        Self::new(self.x + other.x, self.y + other.y)
+    }
 }
 
 impl Position for Global2dVec {

@@ -1,5 +1,5 @@
 use crate::data::cell::{Cell, CellState};
-use crate::data::chunk::{Chunk, CHUNK_SIZE};
+use crate::data::chunk::{CHUNK_SIZE, Chunk};
 use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
@@ -7,6 +7,7 @@ use std::cell::RefCell;
 use std::cmp::min;
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
+use std::ops::Add;
 use std::rc::Rc;
 
 #[derive(Default)]
@@ -16,6 +17,25 @@ pub struct GameMap {
     pub nb_cell_discover: u128,
     pub mine_density: f32,
     chunks: HashMap<Global2dVec, Rc<RefCell<Chunk>>>,
+}
+
+const DISPLACEMENT_VEC: [(isize, isize); 8] = [
+    (-1, -1),
+    (-1, 0),
+    (-1, 1),
+    (0, -1),
+    (0, 1),
+    (1, -1),
+    (1, 0),
+    (1, 1),
+];
+
+impl Add<(isize, isize)> for Global2dVec {
+    type Output = Self;
+
+    fn add(self, rhs: (isize, isize)) -> Self::Output {
+        Self::new(self.x + rhs.0, self.y + rhs.1)
+    }
 }
 
 impl GameMap {
@@ -49,21 +69,22 @@ impl GameMap {
         }
     }
 
-    fn get_cell_state(&mut self, position: Global2dVec) -> CellState {
-        let chunk_pos = Chunk2dVec::from(position);
-        self.get_chunk(Global2dVec::new(0,0))
-            .borrow()
-            .table[chunk_pos.x as usize][chunk_pos.y as usize]
-    }
-    fn set_cell_state(&mut self, position: Global2dVec, state: CellState) {
-        let chunk_pos = Chunk2dVec::from(position);
-        self.get_chunk(position.scalar_multiply(1.0 / 255.0))
-            .borrow_mut()
-            .table[chunk_pos.x as usize][chunk_pos.y as usize] = state;
-    }
-
     pub fn discover_cell(&mut self, pos: Global2dVec) {
         self.set_cell_state(pos, CellState::Discovered);
+
+        if self.get_nb_mine_around(pos) == 0 {
+            let neighboring_cells: Vec<_> = DISPLACEMENT_VEC
+                .iter()
+                .map(|displacement| pos + Global2dVec::new(displacement.0, displacement.1))
+                .filter(|displaced_pos| {
+                    self.get_cell(displaced_pos.clone()).state() != CellState::Discovered
+                })
+                .collect();
+
+            for displaced_pos in neighboring_cells {
+                self.discover_cell(displaced_pos);
+            }
+        }
     }
     pub fn flag_cell(&mut self, pos: Global2dVec) {
         self.set_cell_state(pos, CellState::Flagged);
@@ -78,6 +99,33 @@ impl GameMap {
             self.get_cell_state(pos),
             self.calculate_cell_mine(pos), //TODO: this take 2ms per chunk rendering
         )
+    }
+    fn get_cell_state(&mut self, position: Global2dVec) -> CellState {
+        let chunk_pos = Chunk2dVec::from(position);
+        let chunk_position = Global2dVec::get_chunk_of_pos(position);
+        self.get_chunk(chunk_position).borrow().table[chunk_pos.x as usize][chunk_pos.y as usize]
+    }
+    fn set_cell_state(&mut self, position: Global2dVec, state: CellState) {
+        if !self.is_in_bounds(&position) {
+            return;
+        }
+
+        let chunk_pos = Chunk2dVec::from(position);
+        self.get_chunk(Global2dVec::get_chunk_of_pos(position))
+            .borrow_mut()
+            .table[chunk_pos.x as usize][chunk_pos.y as usize] = state;
+    }
+
+    pub fn get_nb_mine_around(&mut self, cell_pos: Global2dVec) -> u8 {
+        DISPLACEMENT_VEC
+            .iter()
+            .map(|displacement| -> bool {
+                self.calculate_cell_mine(
+                    cell_pos + Global2dVec::new(displacement.0, displacement.1),
+                )
+            })
+            .filter(|b| *b)
+            .count() as u8
     }
     pub fn is_in_bounds(&self, position: &Global2dVec) -> bool {
         position.x.abs() < self.size.x / 2 && position.y.abs() < self.size.y / 2
@@ -106,17 +154,11 @@ mod tests {
 
         assert_eq!(
             chunk.get_cell(Global2dVec::new(1, 1)),
-            Cell::new(
-                CellState::Hidden,
-                true
-            )
+            Cell::new(CellState::Hidden, true)
         );
         assert_eq!(
             chunk.get_cell(Global2dVec::new(10, 24)),
-            Cell::new(
-                CellState::Hidden,
-                false
-            )
+            Cell::new(CellState::Hidden, false)
         );
     }
 
@@ -130,13 +172,13 @@ mod tests {
         }
         #[test]
         fn return_false_on_empty() {
-            let chunk = GameMap::new( Global2dVec::new(10, 10), 0, 0.0);
+            let chunk = GameMap::new(Global2dVec::new(10, 10), 0, 0.0);
             assert!(!chunk.calculate_cell_mine(Global2dVec::new(4, 5)));
         }
 
         #[test]
         fn return_same_value_on_cell() {
-            let chunk = GameMap::new(Global2dVec::new(10, 10), 0,0.5);
+            let chunk = GameMap::new(Global2dVec::new(10, 10), 0, 0.5);
             let value = chunk.calculate_cell_mine(Global2dVec::new(5, 5));
 
             for _ in 0..100 {
@@ -156,10 +198,7 @@ mod tests {
         #[test]
         fn return_density_return_good_nb_bob() {
             let size = u8::MAX as isize;
-            let chunk = GameMap::new(
-                Global2dVec::new(0, 0), 1,
-                0.50,
-            );
+            let chunk = GameMap::new(Global2dVec::new(0, 0), 1, 0.50);
 
             let mut nb_mine: isize = 0;
 
