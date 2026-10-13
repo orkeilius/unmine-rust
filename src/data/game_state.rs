@@ -1,7 +1,6 @@
 use crate::data::game_map::GameMap;
 use crate::geometry::camera::Camera;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
-use crate::geometry::vector::position::Position;
 
 pub struct GameState {
     pub camera: Camera,

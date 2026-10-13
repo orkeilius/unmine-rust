@@ -1,4 +1,4 @@
-use macroquad::input::{is_mouse_button_pressed, MouseButton, mouse_position};
+use macroquad::input::{is_mouse_button_pressed, MouseButton};
 use crate::data::game_state::GameState;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 
@@ -8,7 +8,7 @@ pub fn handle_input(state: &mut GameState){
        handle_discovering(mouse_pos,state);
     }
     if is_mouse_button_pressed(MouseButton::Right) { 
-        handle_flaging(mouse_pos)
+        handle_flaging(mouse_pos,state)
     }
 }
 
@@ -16,6 +16,6 @@ fn handle_discovering(pos: Global2dVec, state: &mut GameState) {
     state.map.discover_cell(pos)
 }
 
-fn handle_flaging(pos: Global2dVec) {
-    todo!()
+fn handle_flaging(pos: Global2dVec, state: &mut GameState) {
+   state.map.switch_flag(pos)
 }

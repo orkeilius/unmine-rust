@@ -1,5 +1,3 @@
-use crate::data::chunk::Chunk;
-use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 
 #[derive(Clone, Copy, PartialEq, Eq, Default,Debug)]
 pub enum CellState { #[default] Hidden, Flagged, Discovered }

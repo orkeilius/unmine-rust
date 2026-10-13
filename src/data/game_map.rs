@@ -4,10 +4,9 @@ use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
 use std::cell::RefCell;
-use std::cmp::{min, PartialEq};
+use std::cmp::{min};
 use std::collections::{HashMap, VecDeque};
 use std::hash::{DefaultHasher, Hash, Hasher};
-use std::ops::Add;
 use std::rc::Rc;
 use crate::data::cell_around::CellAround;
 
@@ -33,14 +32,6 @@ const DISPLACEMENT_VEC: [(isize, isize); 8] = [
 ];
 
 const MAX_QUEUE_WORK_BY_FRAME:usize = 100;
-
-impl Add<(isize, isize)> for Global2dVec {
-    type Output = Self;
-
-    fn add(self, rhs: (isize, isize)) -> Self::Output {
-        Self::new(self.x + rhs.0, self.y + rhs.1)
-    }
-}
 
 impl GameMap {
     pub fn new(size: Global2dVec, seed: u64, mine_density: f32) -> Self {
@@ -74,7 +65,7 @@ impl GameMap {
     }
 
     pub fn discover_cell(&mut self, pos: Global2dVec) {
-        if self.get_cell_state(pos) == CellState::Discovered {return}
+        if self.get_cell_state(pos) != CellState::Hidden {return}
 
         self.set_cell_state(pos, CellState::Discovered);
 
@@ -83,7 +74,7 @@ impl GameMap {
                 .iter()
                 .map(|displacement| pos + Global2dVec::new(displacement.0, displacement.1))
                 .filter(|displaced_pos| {
-                    self.get_cell(displaced_pos.clone()).state() != CellState::Discovered
+                    self.get_cell(*displaced_pos).state() != CellState::Discovered
                 })
                 .collect();
 
@@ -96,7 +87,7 @@ impl GameMap {
         while let Some(position) = self.discovery_queue.pop_front() {
             self.discover_cell(position);
             resolved += 1;
-            if (resolved == MAX_QUEUE_WORK_BY_FRAME){break}
+            if resolved == MAX_QUEUE_WORK_BY_FRAME {break}
         }
 
         #[cfg(feature = "debug_task")]
@@ -159,6 +150,15 @@ impl GameMap {
 
         let float_hash = hasher.finish() as f32 / u64::MAX as f32;
         float_hash < self.mine_density
+    }
+
+    pub fn switch_flag(&mut self, pos :Global2dVec) {
+        let new_statut = match self.get_cell_state(pos) {
+            CellState::Flagged => CellState::Hidden,
+            CellState::Hidden => CellState::Flagged,
+            CellState::Discovered => CellState::Discovered
+        };
+        self.set_cell_state(pos, new_statut);
     }
 }
 

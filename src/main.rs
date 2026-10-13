@@ -36,7 +36,7 @@ async fn main() {
 async fn game_loop() {
     let mut game_state = GameState::new(Global2dVec::new(455, 455), 0, 0.05);
     let renderer = Renderer::default();
-    game_state.camera.zoom = 1.0;
+    game_state.camera.zoom = 10.0;
     loop {
         let guard = ZoneGuard::new("main");
         clear_background(BLACK);

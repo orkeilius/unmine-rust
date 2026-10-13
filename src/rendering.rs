@@ -1,8 +1,7 @@
-use std::iter::Map;
-use macroquad::color::{GRAY, RED, WHITE};
+use macroquad::color::{GRAY, PINK, RED};
 use macroquad::prelude::{Color, draw_rectangle};
 use macroquad::telemetry::ZoneGuard;
-use crate::data::cell::{Cell, CellState};
+use crate::data::cell::CellState;
 use crate::data::game_map::GameMap;
 use crate::geometry::camera::Camera;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
@@ -42,13 +41,13 @@ impl Renderer {
 
     fn get_cell_color(pos: Global2dVec, map: &mut GameMap) -> Color {
         let cell = map.get_cell(pos);
-        if !(cell.state() == CellState::Discovered) {
-            return GRAY;
+        match cell.state() {
+            CellState::Hidden => GRAY,
+            CellState::Flagged => PINK,
+            CellState::Discovered if cell.is_mine() => RED,
+            CellState::Discovered => map.get_nb_mine_around(pos).color(),
         }
-        if cell.is_mine() {
-            return RED;
-        }
-        map.get_nb_mine_around(pos).color()
+
     }
 
     fn render_hover_mouse(&self, camera: &Camera) {
