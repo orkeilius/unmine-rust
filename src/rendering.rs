@@ -28,6 +28,7 @@ impl Renderer {
     }
 
     fn render_cell(&self, pos: Global2dVec, chunk: &mut GameMap, camera: &Camera) {
+        let Some(color) = Self::get_cell_color(pos, chunk) else {return};
         let screen_pos = camera
             .get_screen_space_position(pos);
         draw_rectangle(
@@ -35,19 +36,19 @@ impl Renderer {
             screen_pos.y(),
             camera.zoom,
             camera.zoom,
-            Self::get_cell_color(pos, chunk)
+            color,
         )
     }
 
-    fn get_cell_color(pos: Global2dVec, map: &mut GameMap) -> Color {
-        let cell = map.get_cell(pos);
-        match cell.state() {
+    fn get_cell_color(pos: Global2dVec, map: &mut GameMap) -> Option<Color> {
+        let cell = map.get_cell(pos)?;
+        let color = match cell.state() {
             CellState::Hidden => GRAY,
             CellState::Flagged => PINK,
             CellState::Discovered if cell.is_mine() => RED,
             CellState::Discovered => map.get_nb_mine_around(pos).color(),
-        }
-
+        };
+        Some(color)
     }
 
     fn render_hover_mouse(&self, camera: &Camera) {

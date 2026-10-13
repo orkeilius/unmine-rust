@@ -74,7 +74,7 @@ impl GameMap {
                 .iter()
                 .map(|displacement| pos + Global2dVec::new(displacement.0, displacement.1))
                 .filter(|displaced_pos| {
-                    self.get_cell(*displaced_pos).state() != CellState::Discovered
+                    self.get_cell(*displaced_pos).map(|c| c.state() != CellState::Discovered).unwrap_or(false)
                 })
                 .collect();
 
@@ -98,15 +98,15 @@ impl GameMap {
         self.set_cell_state(pos, CellState::Flagged);
     }
 
-    pub fn get_cell(&mut self, pos: Global2dVec) -> Cell {
+    pub fn get_cell(&mut self, pos: Global2dVec) -> Option<Cell> {
         if !self.is_in_bounds(&pos) {
-            return Cell::new(CellState::Discovered, false);
+            return None
         }
 
-        Cell::new(
+        Some(Cell::new(
             self.get_cell_state(pos),
             self.calculate_cell_mine(pos), //TODO: this take 2ms per chunk rendering
-        )
+        ))
     }
     fn get_cell_state(&mut self, position: Global2dVec) -> CellState {
         if !self.is_in_bounds(&position) {return CellState::Discovered;}
@@ -172,12 +172,12 @@ mod tests {
         let mut chunk = GameMap::new(Global2dVec::new(10, 10), 0, 1.0);
 
         assert_eq!(
-            chunk.get_cell(Global2dVec::new(1, 1)),
+            chunk.get_cell(Global2dVec::new(1, 1)).unwrap(),
             Cell::new(CellState::Hidden, true)
         );
         assert_eq!(
             chunk.get_cell(Global2dVec::new(10, 24)),
-            Cell::new(CellState::Hidden, false)
+            None
         );
     }
 

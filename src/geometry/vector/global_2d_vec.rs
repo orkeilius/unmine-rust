@@ -11,8 +11,8 @@ pub struct Global2dVec {
 impl Global2dVec {
     pub fn get_chunk_of_pos(pos :Global2dVec) -> Global2dVec {
         Global2dVec{
-            x: (pos.x as f64 / 266.0).floor() as isize,
-            y: (pos.y as f64 / 266.0).floor() as isize
+            x: pos.x.div_euclid(256),
+            y: pos.y.div_euclid(255)
         }
     }
 }

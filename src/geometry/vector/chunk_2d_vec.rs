@@ -1,3 +1,4 @@
+use num_traits::Euclid;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
 
@@ -29,6 +30,9 @@ impl Chunk2dVec {
 
 impl From<Global2dVec> for Chunk2dVec {
     fn from(global_position: Global2dVec) -> Self {
-        Chunk2dVec::new((global_position.x.abs() % 255) as u8, (global_position.y.abs() % 255) as u8)
+        Chunk2dVec::new(
+            global_position.x.abs().rem_euclid(255) as u8,
+            global_position.y.abs().rem_euclid(255) as u8
+        )
     }
 }
