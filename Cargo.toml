@@ -4,8 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [features]
-default = []
+default = ["debug_full"]
 benchmark = []
+debug_full = ["debug_task","debug_re-render"]
+debug_task = []
+debug_re-render = []
 
 [dependencies]
 macroquad = "0.4.16"

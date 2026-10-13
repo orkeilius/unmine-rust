@@ -1,15 +1,17 @@
-use macroquad::prelude::*;
-use crate::minesweeper::Chunk;
-use crate::rendering::Renderer;
-use macroquad::prelude::{BLACK, clear_background, next_frame};
-use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
+use crate::rendering::Renderer;
+use data::game_state::GameState;
+use macroquad::prelude::*;
+use macroquad::prelude::{BLACK, clear_background, next_frame};
+use macroquad::telemetry::ZoneGuard;
+use crate::input::handle_input;
 
 pub mod geometry;
-mod minesweeper;
 pub mod rendering;
 pub mod benchmark;
+pub mod data;
+pub mod input;
 
 fn window_conf() -> Conf {
     Conf {
@@ -32,14 +34,19 @@ async fn main() {
 }
 
 async fn game_loop() {
-    let chunk = Chunk::new(Chunk2dVec::new(255, 255), Global2dVec::new(0, 0), 0.5, 0);
-    let mut renderer = Renderer::default();
+    let mut game_state = GameState::new(Global2dVec::new(455, 455), 0, 0.05);
+    let renderer = Renderer::default();
+    game_state.camera.zoom = 10.0;
     loop {
+        let guard = ZoneGuard::new("main");
         clear_background(BLACK);
 
-        renderer.render_chunk(&chunk);
+        handle_input(&mut game_state);
+        game_state.update();
+        renderer.render_map(&mut game_state.map, &game_state.camera);
 
-        renderer.camera.zoom -= 0.001;
+        game_state.camera.zoom -= 0.0001;
+        std::mem::drop(guard);
         //renderer.camera.position.y += 1;
         macroquad_profiler::profiler(Default::default());
         next_frame().await;
