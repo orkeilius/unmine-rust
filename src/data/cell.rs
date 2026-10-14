@@ -1,7 +1,7 @@
 
 #[derive(Clone, Copy, PartialEq, Eq, Default,Debug)]
 pub enum CellState { #[default] Hidden, Flagged, Discovered }
-#[derive(PartialEq,Debug)]
+#[derive(PartialEq, Debug, Default)]
 pub struct Cell {
     cell_state: CellState,
     is_mine: bool,
@@ -16,4 +16,29 @@ impl Cell {
     pub fn state(&self) -> CellState {
         self.cell_state
     }
+}
+
+#[cfg(test)]
+mod test {
+    use parameterized::parameterized;
+    use crate::data::cell::{Cell, CellState};
+
+    #[parameterized(val= {true,false})]
+    fn is_mine(val:bool) {
+        let cell = Cell {
+            is_mine: val,
+            ..Default::default()
+        };
+        assert_eq!(cell.is_mine(),val);
+    }
+
+    #[parameterized(val= {CellState::Hidden,CellState::Flagged,CellState::Discovered})]
+    fn state(val:CellState) {
+        let cell = Cell{
+            cell_state : val,
+            ..Default::default()
+        };
+        assert_eq!(cell.state(), val)
+    }
+
 }
