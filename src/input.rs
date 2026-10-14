@@ -13,9 +13,9 @@ pub fn handle_input(state: &mut GameState){
 }
 
 fn handle_discovering(pos: Global2dVec, state: &mut GameState) {
-    state.map.discover_cell(pos)
+    let _ = state.map.discover_cell(pos);
 }
 
 fn handle_flaging(pos: Global2dVec, state: &mut GameState) {
-   state.map.switch_flag(pos)
+   let _ =state.map.switch_flag(pos);
 }

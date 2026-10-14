@@ -36,3 +36,39 @@ impl From<(f32,f32)> for Screen2dVec {
         Screen2dVec::new(value.0, value.1)
     }
 }
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use parameterized::parameterized;
+
+    #[test]
+    fn new_and_coordinates() {
+        let vec = Screen2dVec::new(12.5, 34.75);
+        assert_eq!(vec.x, 12.5);
+        assert_eq!(vec.y, 34.75);
+        assert_eq!(vec.x(), 12.5);
+        assert_eq!(vec.y(), 34.75);
+    }
+
+    #[parameterized(
+        gx = { 0, 100, -50 },
+        gy = { 0, -200, 300 },
+        expected_x = { 0.0, 100.0, -50.0 },
+        expected_y = { 0.0, -200.0, 300.0 }
+    )]
+    fn from_global_2d_vec(gx: isize, gy: isize, expected_x: f32, expected_y: f32) {
+        let global = Global2dVec::new(gx, gy);
+        let screen = Screen2dVec::from(global);
+        assert_eq!(screen, Screen2dVec::new(expected_x, expected_y));
+    }
+
+    #[parameterized(
+        x = { 0.0, 15.5, -42.25 },
+        y = { 0.0, -99.125, 7.5 }
+    )]
+    fn from_tuple(x: f32, y: f32) {
+        let screen = Screen2dVec::from((x, y));
+        assert_eq!(screen, Screen2dVec::new(x, y));
+    }
+}

@@ -19,3 +19,57 @@ impl GameState {
         self.map.resolve_discovery_queue()
     }
 }
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use parameterized::parameterized;
+    use crate::data::cell::CellState;
+    use crate::geometry::vector::position::Position;
+    use crate::geometry::vector::screen_2d_vec::Screen2dVec;
+
+    #[parameterized(
+        size_x = { 10, 50, 100 },
+        size_y = { 10, 50, 100 },
+        seed = { 0, 42, 12345 },
+        mine_density = { 0.0, 0.25, 0.5 }
+    )]
+    fn new(size_x: isize, size_y: isize, seed: u64, mine_density: f32) {
+        let size = Global2dVec::new(size_x, size_y);
+        let game_state = GameState::new(size, seed, mine_density);
+
+        assert_eq!(game_state.map.size, size);
+        assert_eq!(game_state.map.seed, seed);
+        assert_eq!(game_state.map.mine_density, mine_density);
+        assert_eq!(game_state.camera.position, Screen2dVec::new(0.0, 0.0));
+        assert_eq!(game_state.camera.zoom, 25.0);
+    }
+
+    #[parameterized(
+        initial_pos = {
+            Global2dVec::new(0, 0),
+            Global2dVec::new(1, 1),
+            Global2dVec::new(-1, -1),
+        },
+        neighbor_pos = {
+            Global2dVec::new(0, 1),
+            Global2dVec::new(1, 2),
+            Global2dVec::new(-1, 0),
+        }
+    )]
+    fn update(initial_pos: Global2dVec, neighbor_pos: Global2dVec) {
+        let mut game_state = GameState::new(Global2dVec::new(20, 20), 0, 0.0);
+        game_state.map.discover_cell(initial_pos);
+        assert_eq!(
+            game_state.map.get_cell(neighbor_pos).unwrap().state(),
+            CellState::Hidden
+        );
+
+        game_state.update();
+
+        assert_eq!(
+            game_state.map.get_cell(neighbor_pos).unwrap().state(),
+            CellState::Discovered
+        );
+    }
+}
