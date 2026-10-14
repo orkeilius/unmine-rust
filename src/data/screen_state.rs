@@ -2,7 +2,7 @@ use crate::data::game_state::GameState;
 
 pub enum ScreenState {
     TitleScreen,
-    MainMenu(Vec<SaveFile>),
+    MainMenu,
     GameScreen(GameState),
     Settings,
     NewGame,

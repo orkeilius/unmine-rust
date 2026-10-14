@@ -1,6 +1,5 @@
-use crate::geometry::vector::position::Position;
 use macroquad::prelude::*;
-use macroquad::prelude::{BLACK, clear_background, next_frame};
+use macroquad::prelude::{next_frame};
 use crate::screen::screen_navigator::ScreenNavigator;
 
 pub mod geometry;
@@ -31,9 +30,9 @@ async fn main() {
 }
 
 async fn game_loop() {
-    let mut navigator = ScreenNavigator::new();
+    let mut navigator = ScreenNavigator::new().await;
     loop {
-        navigator.render();
+        navigator.render().await;
         macroquad_profiler::profiler(Default::default());
         next_frame().await;
     }
