@@ -1,17 +1,14 @@
-use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
-use crate::rendering::Renderer;
-use data::game_state::GameState;
 use macroquad::prelude::*;
 use macroquad::prelude::{BLACK, clear_background, next_frame};
-use macroquad::telemetry::ZoneGuard;
-use crate::input::handle_input;
+use crate::screen::screen_navigator::ScreenNavigator;
 
 pub mod geometry;
 pub mod rendering;
 pub mod benchmark;
 pub mod data;
 pub mod input;
+pub mod screen;
 
 fn window_conf() -> Conf {
     Conf {
@@ -34,20 +31,9 @@ async fn main() {
 }
 
 async fn game_loop() {
-    let mut game_state = GameState::new(Global2dVec::new(455, 455), 0, 0.05);
-    let renderer = Renderer::default();
-    game_state.camera.zoom = 10.0;
+    let mut navigator = ScreenNavigator::new();
     loop {
-        let guard = ZoneGuard::new("main");
-        clear_background(BLACK);
-
-        handle_input(&mut game_state);
-        game_state.update();
-        renderer.render_map(&mut game_state.map, &game_state.camera);
-
-        game_state.camera.zoom -= 0.0001;
-        std::mem::drop(guard);
-        //renderer.camera.position.y += 1;
+        navigator.render();
         macroquad_profiler::profiler(Default::default());
         next_frame().await;
     }
