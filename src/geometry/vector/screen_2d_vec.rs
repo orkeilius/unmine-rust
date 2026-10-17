@@ -1,5 +1,6 @@
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use std::ops::Sub;
+use macroquad::prelude::{screen_width, Texture2D, screen_height};
 use crate::geometry::vector::position::Position;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -36,6 +37,16 @@ impl From<(f32,f32)> for Screen2dVec {
         Screen2dVec::new(value.0, value.1)
     }
 }
+
+impl Screen2dVec {
+    pub fn center_texture(texture: &Texture2D, size: Screen2dVec) -> Screen2dVec {
+        Screen2dVec{
+            x: screen_width()/2. - (size.x / 2.),
+            y: screen_height()/2. - (size.y / 2.),
+        }
+    }
+}
+
 
 #[cfg(test)]
 mod test {
