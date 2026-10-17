@@ -1,8 +1,10 @@
 use macroquad::color::GREEN;
+use macroquad::prelude::{set_default_camera, RenderTarget};
 use macroquad::ui::root_ui;
 use macroquad::window::clear_background;
 use crate::data::screen_state::ScreenState;
 use crate::screen::screen_navigator::Screen;
+use crate::screen::screen_utils::start_texture_buffer;
 
 pub struct MainScreen {}
 
@@ -14,17 +16,16 @@ impl Screen for MainScreen {
        Self{}
     }
 
-    fn render(&self) -> Option<ScreenState> {
+    fn render(&mut self) -> RenderTarget {
+        let camera = start_texture_buffer();
         clear_background(GREEN);
         root_ui().label(None, "Title");
-        if root_ui().button(None, "new"){
-            return Some(ScreenState::NewGame);
-        };
+        
+        set_default_camera();
+        camera.render_target.clone().unwrap()
+    }
 
-        if root_ui().button(None, "setting"){
-            return Some(ScreenState::Settings);
-        };
-
-        None
+    fn update(&mut self) -> Option<ScreenState> {
+       None
     }
 }
