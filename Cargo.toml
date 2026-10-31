@@ -12,8 +12,8 @@ debug_task = []
 debug_re-render = []
 
 [dependencies]
-egui = "0.36.0"
-eframe = { version = "0.36.0", features = ["persistence"] }
+egui = "0.37.0"
+eframe = { version = "0.37.0", features = ["persistence"] }
 log = "0.4.27"
 num-traits = "0.2.19"
 
