@@ -1,6 +1,4 @@
-use macroquad::color::{GRAY, PINK, RED};
-use macroquad::prelude::{Color, draw_rectangle};
-use macroquad::telemetry::ZoneGuard;
+use eframe::wgpu::Color;
 use crate::data::cell::CellState;
 use crate::data::game_map::GameMap;
 use crate::geometry::camera::Camera;
@@ -11,11 +9,11 @@ use crate::geometry::vector::position::Position;
 pub struct Renderer {
 }
 
-const MOUSE_OVER_COLOR: Color = Color::new(0.5, 0.5, 0.5, 0.5);
+// TODO: const MOUSE_OVER_COLOR: Color = Color::new(0.5, 0.5, 0.5, 0.5);
 
 impl Renderer {
     pub fn render_map(&self, chunk: &mut GameMap, camera: &Camera) {
-        let guard = ZoneGuard::new("map rendering");
+        //TODO: let guard = ZoneGuard::new("map rendering");
         for x in 0..chunk.size.x {
             for y in 0..chunk.size.y {
                 let pos = Global2dVec::new(x, y);
@@ -23,7 +21,7 @@ impl Renderer {
             }
         }
 
-        drop(guard);
+        //TODO: drop(guard);
         self.render_hover_mouse(camera);
     }
 
@@ -31,24 +29,25 @@ impl Renderer {
         let Some(color) = Self::get_cell_color(pos, chunk) else {return};
         let screen_pos = camera
             .get_screen_space_position(pos);
-        draw_rectangle(
-            screen_pos.x(),
-            screen_pos.y(),
-            camera.zoom,
-            camera.zoom,
-            color,
-        )
+        //TODO: draw_rectangle(
+        //     screen_pos.x(),
+        //     screen_pos.y(),
+        //     camera.zoom,
+        //     camera.zoom,
+        //     color,
+        // )
     }
 
     fn get_cell_color(pos: Global2dVec, map: &mut GameMap) -> Option<Color> {
         let cell = map.get_cell(pos)?;
-        let color = match cell.state() {
-            CellState::Hidden => GRAY,
-            CellState::Flagged => PINK,
-            CellState::Discovered if cell.is_mine() => RED,
-            CellState::Discovered => map.get_nb_mine_around(pos).color(),
-        };
-        Some(color)
+        None
+        //TODO let color = match cell.state() {
+        //     CellState::Hidden => GRAY,
+        //     CellState::Flagged => PINK,
+        //     CellState::Discovered if cell.is_mine() => RED,
+        //     CellState::Discovered => map.get_nb_mine_around(pos).color(),
+        // };
+        // Some(color)
     }
 
     fn render_hover_mouse(&self, camera: &Camera) {
@@ -57,12 +56,12 @@ impl Renderer {
 
         let screen_pos = camera
             .get_screen_space_position(hovered_cell);
-        draw_rectangle(
-            screen_pos.x(),
-            screen_pos.y(),
-            camera.zoom,
-            camera.zoom,
-            MOUSE_OVER_COLOR,
-        )
+        // TODO: draw_rectangle(
+        //     screen_pos.x(),
+        //     screen_pos.y(),
+        //     camera.zoom,
+        //     camera.zoom,
+        //     MOUSE_OVER_COLOR,
+        // )
     }
 }
