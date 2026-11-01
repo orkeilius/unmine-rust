@@ -9,24 +9,24 @@ pub struct GameState {
 
 impl GameState {
     pub fn new(size: Global2dVec, seed: u64, mine_density: f32) -> Self {
-        GameState {
+        Self {
             camera: Default::default(),
             map: GameMap::new(size, seed, mine_density),
         }
     }
-    
+
     pub fn update(&mut self) {
-        self.map.resolve_discovery_queue()
+        self.map.resolve_discovery_queue();
     }
 }
 
 #[cfg(test)]
 mod test {
     use super::*;
-    use parameterized::parameterized;
     use crate::data::cell::CellState;
     use crate::geometry::vector::position::Position;
     use crate::geometry::vector::screen_2d_vec::Screen2dVec;
+    use parameterized::parameterized;
 
     #[parameterized(
         size_x = { 10, 50, 100 },

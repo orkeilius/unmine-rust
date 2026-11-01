@@ -1,15 +1,15 @@
 use crate::data::cell::{Cell, CellState};
 use crate::data::cell_around::CellAround;
 use crate::data::chunk::{CHUNK_SIZE, Chunk};
+use crate::data::error::MapError;
 use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
-use crate::geometry::vector::position::Position;
+use crate::geometry::vector::position::Position as _;
 use std::cell::RefCell;
 use std::cmp::min;
 use std::collections::{HashMap, VecDeque};
-use std::hash::{DefaultHasher, Hash, Hasher};
+use std::hash::{DefaultHasher, Hash as _, Hasher as _};
 use std::rc::Rc;
-use crate::data::error::MapError;
 
 #[derive(Default)]
 pub struct GameMap {
@@ -32,7 +32,7 @@ const DISPLACEMENT_VEC: [(isize, isize); 8] = [
     (1, 1),
 ];
 
-const MAX_QUEUE_WORK_BY_FRAME: usize = 100;
+const MAX_QUEUE_WORK_BY_FRAME: usize = 10000;
 
 impl GameMap {
     pub fn new(size: Global2dVec, seed: u64, mine_density: f32) -> Self {
@@ -45,13 +45,13 @@ impl GameMap {
     }
     pub fn get_chunk(&mut self, position: Global2dVec) -> Rc<RefCell<Chunk>> {
         if !self.chunks.contains_key(&position) {
-            let new_chunck: Chunk = self.generate_chunk(position);
+            let new_chunck = self.generate_chunk(position);
             self.chunks
                 .insert(position, Rc::from(RefCell::new(new_chunck)));
         }
-        self.chunks.get(&position).unwrap().clone()
+        Rc::clone(self.chunks.get(&position).unwrap())
     }
-    fn generate_chunk(&mut self, position: Global2dVec) -> Chunk {
+    fn generate_chunk(&self, position: Global2dVec) -> Chunk {
         let max_cell_position = Global2dVec::get_chunk_of_pos(position);
         let max_size_abs = self.size.scalar_multiply(0.5);
         let chunk_size = Chunk2dVec {
@@ -67,7 +67,7 @@ impl GameMap {
 
     pub fn discover_cell(&mut self, pos: Global2dVec) -> Result<(), MapError> {
         if self.get_cell_state(pos) != Some(CellState::Hidden) {
-            return Err(MapError)
+            return Err(MapError);
         }
 
         self.set_cell_state(pos, CellState::Discovered)?;
@@ -89,9 +89,12 @@ impl GameMap {
     }
 
     pub fn resolve_discovery_queue(&mut self) {
+        #[cfg(feature = "profile")]
+        puffin::profile_function!();
+
         let mut resolved = 0usize;
         while let Some(position) = self.discovery_queue.pop_front() {
-            let _  = self.discover_cell(position);
+            let _ = self.discover_cell(position);
             resolved += 1;
             if resolved == MAX_QUEUE_WORK_BY_FRAME {
                 break;
@@ -118,9 +121,12 @@ impl GameMap {
         }
         let chunk_pos = Chunk2dVec::from(position);
         let chunk_position = Global2dVec::get_chunk_of_pos(position);
-        Some(self.get_chunk(chunk_position).borrow().table[chunk_pos.x as usize][chunk_pos.y as usize])
+        Some(
+            self.get_chunk(chunk_position).borrow().table[chunk_pos.x as usize]
+                [chunk_pos.y as usize],
+        )
     }
-    fn set_cell_state(&mut self, position: Global2dVec, state: CellState) -> Result<(), MapError>{
+    fn set_cell_state(&mut self, position: Global2dVec, state: CellState) -> Result<(), MapError> {
         if !self.is_in_bounds(&position) {
             return Err(MapError);
         }
@@ -166,7 +172,7 @@ impl GameMap {
         let new_statut = match self.get_cell_state(pos) {
             Some(CellState::Flagged) => CellState::Hidden,
             Some(CellState::Hidden) => CellState::Flagged,
-            _ => {return Err(MapError)},
+            _ => return Err(MapError),
         };
         self.set_cell_state(pos, new_statut)?;
         Ok(())
@@ -192,38 +198,45 @@ mod tests {
     #[test]
     fn flag_cell() {
         let mut chunk = GameMap::new(Global2dVec::new(10, 10), 0, 1.0);
-        assert_eq!(chunk.get_cell_state(Global2dVec::new(0,0)), Some(CellState::Hidden));
+        assert_eq!(
+            chunk.get_cell_state(Global2dVec::new(0, 0)),
+            Some(CellState::Hidden)
+        );
         chunk.flag_cell(Global2dVec::new(0, 0));
-        assert_eq!(chunk.get_cell_state(Global2dVec::new(0,0)), Some(CellState::Flagged));
-
+        assert_eq!(
+            chunk.get_cell_state(Global2dVec::new(0, 0)),
+            Some(CellState::Flagged)
+        );
     }
 
-    mod swich_flag{
-        use parameterized::parameterized;
+    mod swich_flag {
         use super::*;
+        use parameterized::parameterized;
 
         #[parameterized(
             val={CellState::Hidden, CellState::Flagged,CellState::Discovered },
             expected={Ok(CellState::Flagged), Ok(CellState::Hidden), Err(MapError)},
         )]
-        fn cell_state(val: CellState,expected:Result<CellState,MapError>){
+        fn cell_state(val: CellState, expected: Result<CellState, MapError>) {
             let mut chunk = GameMap::new(Global2dVec::new(10, 10), 0, 1.0);
             chunk.set_cell_state(Global2dVec::new(0, 0), val).expect("");
 
             let result = chunk.switch_flag(Global2dVec::new(0, 0));
 
             match expected {
-                Ok(expected) => assert_eq!(chunk.get_cell_state(Global2dVec::new(0,0)).unwrap(), expected),
-                Err(_) => assert!(result.is_err())
+                Ok(expected) => assert_eq!(
+                    chunk.get_cell_state(Global2dVec::new(0, 0)).unwrap(),
+                    expected
+                ),
+                Err(_) => assert!(result.is_err()),
             }
         }
 
         #[test]
-        fn OutOfBound(){
+        fn OutOfBound() {
             let mut chunk = GameMap::new(Global2dVec::new(10, 10), 0, 1.0);
-            assert_eq!(chunk.switch_flag(Global2dVec::new(11,11)), Err(MapError));
+            assert_eq!(chunk.switch_flag(Global2dVec::new(11, 11)), Err(MapError));
         }
-
     }
     mod calculate_cell_mine {
         use super::*;

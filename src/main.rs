@@ -1,54 +1,64 @@
-use crate::geometry::vector::global_2d_vec::Global2dVec;
-use crate::geometry::vector::position::Position;
-use crate::rendering::Renderer;
-use data::game_state::GameState;
-use macroquad::prelude::*;
-use macroquad::prelude::{BLACK, clear_background, next_frame};
-use macroquad::telemetry::ZoneGuard;
-use crate::input::handle_input;
+#[cfg(not(target_arch = "wasm32"))]
+fn main() -> eframe::Result {
+    #[cfg(feature = "profile")]
+    let _puffin_server = {
+        puffin::set_scopes_on(true);
+        let addr = format!("127.0.0.1:{}", puffin_http::DEFAULT_PORT);
+        let server = puffin_http::Server::new(&addr).unwrap();
+        println!("puffin: serving on {addr} — run `puffin_viewer`");
+        server
+    };
 
-pub mod geometry;
-pub mod rendering;
-pub mod benchmark;
-pub mod data;
-pub mod input;
+    env_logger::init();
 
-fn window_conf() -> Conf {
-    Conf {
-        sample_count: 0,
-        platform: miniquad::conf::Platform {
-            swap_interval: Some(0), // 0: unlimited fps
-            ..Default::default()
-        },
+    let options = eframe::NativeOptions {
+        viewport: eframe::egui::ViewportBuilder::default()
+            .with_inner_size([1280.0, 720.0])
+            .with_title("Unmine"),
         ..Default::default()
-    }
+    };
+
+    eframe::run_native(
+        "Unmine",
+        options,
+        Box::new(|cc| Ok(Box::new(unmine_rs::UnmineApp::new(cc)))),
+    )
 }
 
-#[macroquad::main(window_conf)]
-async fn main() {
-    #[cfg(feature = "benchmark")]
-    benchmark::rendering::unzoom().await;
+#[cfg(target_arch = "wasm32")]
+fn main() {
+    use wasm_bindgen::JsCast as _;
 
-    #[cfg(not(feature = "benchmark"))]
-    game_loop().await;
-}
+    eframe::WebLogger::init(log::LevelFilter::Debug).ok();
 
-async fn game_loop() {
-    let mut game_state = GameState::new(Global2dVec::new(455, 455), 0, 0.05);
-    let renderer = Renderer::default();
-    game_state.camera.zoom = 10.0;
-    loop {
-        let guard = ZoneGuard::new("main");
-        clear_background(BLACK);
+    wasm_bindgen_futures::spawn_local(async {
+        let document = web_sys::window()
+            .expect("no window")
+            .document()
+            .expect("no document");
+        let canvas = document
+            .get_element_by_id("the_canvas_id")
+            .expect("missing #the_canvas_id")
+            .dyn_into::<web_sys::HtmlCanvasElement>()
+            .expect("#the_canvas_id is not a canvas");
 
-        handle_input(&mut game_state);
-        game_state.update();
-        renderer.render_map(&mut game_state.map, &game_state.camera);
+        // The runner must live for as long as the web app is running.
+        let runner = Box::leak(Box::new(eframe::WebRunner::new()));
 
-        game_state.camera.zoom -= 0.0001;
-        std::mem::drop(guard);
-        //renderer.camera.position.y += 1;
-        macroquad_profiler::profiler(Default::default());
-        next_frame().await;
-    }
+        if let Err(error) = runner
+            .start(
+                canvas,
+                eframe::WebOptions::default(),
+                Box::new(|cc| Ok(Box::new(unmine_rs::UnmineApp::new(cc)))),
+            )
+            .await
+        {
+            log::error!("failed to start eframe: {error:?}");
+            return;
+        }
+
+        if let Some(loading_text) = document.get_element_by_id("loading_text") {
+            loading_text.remove();
+        }
+    });
 }

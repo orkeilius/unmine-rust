@@ -1,20 +1,44 @@
-use crate::geometry::vector::global_2d_vec::Global2dVec;
-use crate::geometry::vector::position::Position;
-use crate::rendering::Renderer;
-use macroquad::color::BLACK;
-use macroquad::prelude::{clear_background, next_frame};
 use crate::data::game_state::GameState;
+use crate::geometry::vector::global_2d_vec::Global2dVec;
+use crate::geometry::vector::position::Position as _;
+use crate::input::handle_input;
+use crate::rendering::Renderer;
+use eframe::Frame;
+use egui::{Painter, Ui};
 
-pub async fn unzoom() {
+pub struct BenchUnzoomScreen {
+    game_state: GameState,
+    renderer: Renderer,
+}
+impl Default for BenchUnzoomScreen {
+    fn default() -> Self {
+        Self {
+            game_state: GameState::new(Global2dVec::new(455, 455), 0, 0.05),
+            renderer: Default::default(),
+        }
+    }
+}
 
-    let mut game_state = GameState::new(Global2dVec::new(255, 255), 0, 0.5);
-    let renderer = Renderer::default();
-    for _ in 1..10000 {
-        clear_background(BLACK);
+impl eframe::App for BenchUnzoomScreen {
+    fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
+        #[cfg(feature = "profile")]
+        puffin::profile_function!();
 
-        renderer.render_map(&mut game_state.map, &game_state.camera);
+        self.game_state.camera.zoom -= 0.01;
+        let painter = Painter::new(
+            ui.ctx().clone(),
+            ui.layer_id(),
+            ui.available_rect_before_wrap(),
+        );
+        //clear_background(BLACK);
 
-        game_state.camera.zoom -= 0.01;
-        next_frame().await;
+        handle_input(ui.ctx(), &mut self.game_state);
+        self.game_state.update();
+        self.renderer.render_map(
+            ui.ctx(),
+            &painter,
+            &mut self.game_state.map,
+            &self.game_state.camera,
+        );
     }
 }

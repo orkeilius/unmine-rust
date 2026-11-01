@@ -1,4 +1,4 @@
-use macroquad::color::Color;
+use egui::Color32;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum CellAround {
@@ -27,26 +27,35 @@ impl CellAround {
             _ => CellAround::Zero,
         }
     }
-    pub fn color(&self) -> Color {
+    pub fn color(&self) -> Color32 {
         match self {
-            CellAround::Zero => Color::from_hex(0xffffff),
-            CellAround::One => Color::from_hex(0x8AC0D1),
-            CellAround::Two => Color::from_hex(0x293462),
-            CellAround::Three => Color::from_hex(0xA8FF3E),
-            CellAround::Four => Color::from_hex(0x2B580C),
-            CellAround::Five => Color::from_hex(0x8B8A8B),
-            CellAround::Six => Color::from_hex(0xF7BE16),
-            CellAround::Seven => Color::from_hex(0xF96D15),
-            CellAround::Eight => Color::from_hex(0xCB00D6),
+            CellAround::Zero => ZERO,
+            CellAround::One => ONE,
+            CellAround::Two => TWO,
+            CellAround::Three => THREE,
+            CellAround::Four => FOUR,
+            CellAround::Five => FIVE,
+            CellAround::Six => SIX,
+            CellAround::Seven => SEVEN,
+            CellAround::Eight => EIGHT,
         }
     }
 }
+const ZERO: Color32 = Color32::from_rgb(0xff, 0xff, 0xff);
+const ONE: Color32 = Color32::from_rgb(0x8A, 0xC0, 0xD1);
+const TWO: Color32 = Color32::from_rgb(0x29, 0x34, 0x62);
+const THREE: Color32 = Color32::from_rgb(0xa8, 0xff, 0x3e);
+const FOUR: Color32 = Color32::from_rgb(0x2b, 0x58, 0x0c);
+const FIVE: Color32 = Color32::from_rgb(0x8b, 0x8a, 0x8b);
+const SIX: Color32 = Color32::from_rgb(0xf7, 0xbe, 0x16);
+const SEVEN: Color32 = Color32::from_rgb(0xf9, 0x6d, 0x15);
+const EIGHT: Color32 = Color32::from_rgb(0xcb, 0x00, 0xd6);
 
 #[cfg(test)]
 mod test {
-    use macroquad::color::Color;
-    use parameterized::parameterized;
     use crate::data::cell_around::CellAround;
+    use eframe::epaint::Color32;
+    use parameterized::parameterized;
 
     #[parameterized(
         value = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 42 },
@@ -81,18 +90,21 @@ mod test {
             CellAround::Eight,
         },
         expected_hex = {
-            0xffffff,
-            0x8AC0D1,
-            0x293462,
-            0xA8FF3E,
-            0x2B580C,
-            0x8B8A8B,
-            0xF7BE16,
-            0xF96D15,
-            0xCB00D6,
+            "#ffffff",
+            "#8AC0D1",
+            "#293462",
+            "#A8FF3E",
+            "#2B580C",
+            "#8B8A8B",
+            "#F7BE16",
+            "#F96D15",
+            "#CB00D6",
         }
     )]
-    fn color(cell_around: CellAround, expected_hex: u32) {
-        assert_eq!(cell_around.color(), Color::from_hex(expected_hex));
+    fn color(cell_around: CellAround, expected_hex: &str) {
+        assert_eq!(
+            cell_around.color(),
+            Color32::from_hex(expected_hex).unwrap()
+        );
     }
 }
