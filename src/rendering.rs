@@ -4,6 +4,7 @@ use crate::geometry::camera::Camera;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
 use egui::{Color32, Context, Painter, Rect, pos2};
+use crate::geometry::vector::screen_2d_vec::Screen2dVec;
 
 #[derive(Default)]
 pub struct Renderer {}
@@ -21,8 +22,13 @@ impl Renderer {
         #[cfg(feature = "profile")]
         puffin::profile_function!();
 
-        for x in 0..chunk.size.x {
-            for y in 0..chunk.size.y {
+        let screen_min = camera.get_nearest_world_position(Screen2dVec::new(0.,0.));
+
+        let screen_size = painter.ctx().content_rect().max;
+        let screen_max = camera.get_nearest_world_position(Screen2dVec::new(screen_size.x,screen_size.y));
+
+        for x in screen_min.x .. screen_max.x+1 {
+            for y in screen_min.y .. screen_max.y+1 {
                 let pos = Global2dVec::new(x, y);
                 self.render_cell(painter, pos, chunk, camera);
             }
