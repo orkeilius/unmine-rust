@@ -29,18 +29,27 @@ impl CellAround {
     }
     pub fn color(&self) -> Color32 {
         match self {
-             CellAround::Zero => Color32::from_hex("#ffffff").unwrap(),
-             CellAround::One => Color32::from_hex("#8AC0D1").unwrap(),
-             CellAround::Two => Color32::from_hex("#293462").unwrap(),
-             CellAround::Three => Color32::from_hex("#A8FF3E").unwrap(),
-             CellAround::Four => Color32::from_hex("#2B580C").unwrap(),
-             CellAround::Five => Color32::from_hex("#8B8A8B").unwrap(),
-             CellAround::Six => Color32::from_hex("#F7BE16").unwrap(),
-             CellAround::Seven => Color32::from_hex("#F96D15").unwrap(),
-             CellAround::Eight => Color32::from_hex("#CB00D6").unwrap(),
-         }
+            CellAround::Zero => ZERO,
+            CellAround::One => ONE,
+            CellAround::Two => TWO,
+            CellAround::Three => THREE,
+            CellAround::Four => FOUR,
+            CellAround::Five => FIVE,
+            CellAround::Six => SIX,
+            CellAround::Seven => SEVEN,
+            CellAround::Eight => EIGHT,
+        }
     }
 }
+const ZERO: Color32 = Color32::from_rgb(0xff, 0xff, 0xff);
+const ONE: Color32 = Color32::from_rgb(0x8A, 0xC0, 0xD1);
+const TWO: Color32 = Color32::from_rgb(0x29, 0x34, 0x62);
+const THREE: Color32 = Color32::from_rgb(0xa8, 0xff, 0x3e);
+const FOUR: Color32 = Color32::from_rgb(0x2b, 0x58, 0x0c);
+const FIVE: Color32 = Color32::from_rgb(0x8b, 0x8a, 0x8b);
+const SIX: Color32 = Color32::from_rgb(0xf7, 0xbe, 0x16);
+const SEVEN: Color32 = Color32::from_rgb(0xf9, 0x6d, 0x15);
+const EIGHT: Color32 = Color32::from_rgb(0xcb, 0x00, 0xd6);
 
 #[cfg(test)]
 mod test {

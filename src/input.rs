@@ -6,7 +6,9 @@ pub fn handle_input(ctx:&Context,state: &mut GameState){
     #[cfg(feature = "profile")]
     puffin::profile_function!();
 
-    let mouse_pos = state.camera.get_mouse_pos_in_game(ctx);
+    let Some(mouse_pos) = state.camera.get_mouse_pos_in_game(ctx) else {
+        return;
+    };
     if ctx.input(|e| e.pointer.primary_pressed()) {
        handle_discovering(mouse_pos,state);
     }

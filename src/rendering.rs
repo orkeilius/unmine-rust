@@ -73,7 +73,9 @@ impl Renderer {
     fn render_hover_mouse(&self, ctx: &Context, painter: &Painter, camera: &Camera) {
         #[cfg(feature = "profile")]
         puffin::profile_function!();
-        let hovered_cell = camera.get_mouse_pos_in_game(ctx);
+        let Some(hovered_cell) = camera.get_mouse_pos_in_game(ctx) else {
+            return;
+        };
 
         let screen_pos = camera.get_screen_space_position(hovered_cell);
 

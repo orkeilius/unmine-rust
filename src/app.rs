@@ -1,5 +1,6 @@
 use eframe::{CreationContext, Frame};
 use egui::Ui;
+#[cfg(not(feature = "benchmark"))]
 use crate::screen::game_screen::GameScreen;
 #[cfg(feature = "benchmark")]
 use crate::benchmark::rendering::BenchUnzoomScreen;

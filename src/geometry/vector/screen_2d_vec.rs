@@ -1,5 +1,5 @@
 use crate::geometry::vector::global_2d_vec::Global2dVec;
-use std::ops::Sub;
+use std::ops::{Add, Sub};
 use egui::Pos2;
 use crate::geometry::vector::position::Position;
 
@@ -24,6 +24,14 @@ impl Sub for Screen2dVec {
 
     fn sub(self, other: Self) -> Self::Output {
         Self::new(self.x - other.x, self.y - other.y)
+    }
+}
+
+impl Add for Screen2dVec {
+    type Output = Self;
+
+    fn add(self, other: Self) -> Self::Output {
+        Self::new(self.x + other.x, self.y + other.y)
     }
 }
 
