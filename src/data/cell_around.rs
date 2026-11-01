@@ -1,4 +1,4 @@
-use eframe::wgpu::Color;
+use egui::Color32;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum CellAround {
@@ -27,24 +27,24 @@ impl CellAround {
             _ => CellAround::Zero,
         }
     }
-    pub fn color(&self) -> Color {
-        todo!()
-        //TODO: match self {
-        //     CellAround::Zero => Color::from_hex(0xffffff),
-        //     CellAround::One => Color::from_hex(0x8AC0D1),
-        //     CellAround::Two => Color::from_hex(0x293462),
-        //     CellAround::Three => Color::from_hex(0xA8FF3E),
-        //     CellAround::Four => Color::from_hex(0x2B580C),
-        //     CellAround::Five => Color::from_hex(0x8B8A8B),
-        //     CellAround::Six => Color::from_hex(0xF7BE16),
-        //     CellAround::Seven => Color::from_hex(0xF96D15),
-        //     CellAround::Eight => Color::from_hex(0xCB00D6),
-        // }
+    pub fn color(&self) -> Color32 {
+        match self {
+             CellAround::Zero => Color32::from_hex("#ffffff").unwrap(),
+             CellAround::One => Color32::from_hex("#8AC0D1").unwrap(),
+             CellAround::Two => Color32::from_hex("#293462").unwrap(),
+             CellAround::Three => Color32::from_hex("#A8FF3E").unwrap(),
+             CellAround::Four => Color32::from_hex("#2B580C").unwrap(),
+             CellAround::Five => Color32::from_hex("#8B8A8B").unwrap(),
+             CellAround::Six => Color32::from_hex("#F7BE16").unwrap(),
+             CellAround::Seven => Color32::from_hex("#F96D15").unwrap(),
+             CellAround::Eight => Color32::from_hex("#CB00D6").unwrap(),
+         }
     }
 }
 
 #[cfg(test)]
 mod test {
+    use eframe::epaint::Color32;
     use parameterized::parameterized;
     use crate::data::cell_around::CellAround;
 
@@ -81,18 +81,18 @@ mod test {
             CellAround::Eight,
         },
         expected_hex = {
-            0xffffff,
-            0x8AC0D1,
-            0x293462,
-            0xA8FF3E,
-            0x2B580C,
-            0x8B8A8B,
-            0xF7BE16,
-            0xF96D15,
-            0xCB00D6,
+            "#ffffff",
+            "#8AC0D1",
+            "#293462",
+            "#A8FF3E",
+            "#2B580C",
+            "#8B8A8B",
+            "#F7BE16",
+            "#F96D15",
+            "#CB00D6",
         }
     )]
-    fn color(cell_around: CellAround, expected_hex: u32) {
-        //TODO: assert_eq!(cell_around.color(), Color::from_hex(expected_hex));
+    fn color(cell_around: CellAround, expected_hex: &str) {
+        assert_eq!(cell_around.color(), Color32::from_hex(expected_hex).unwrap());
     }
 }

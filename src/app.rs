@@ -1,12 +1,21 @@
 use eframe::{CreationContext, Frame};
 use egui::Ui;
+use crate::screen::game_screen::GameScreen;
+#[cfg(feature = "benchmark")]
+use crate::benchmark::rendering::BenchUnzoomScreen;
+
 
 pub struct UnmineApp{
+    screen: Box<dyn eframe::App>
 }
 
 impl UnmineApp{
-    pub fn new(cc: &CreationContext) -> UnmineApp {
-        UnmineApp{
+    pub fn new(_cc: &CreationContext<'_>) -> Self {
+        Self{
+            #[cfg(not(feature = "benchmark"))]
+            screen: Box::new(GameScreen::new(None)),
+            #[cfg(feature = "benchmark")]
+            screen: Box::new(BenchUnzoomScreen::new())
         }
     }
 }
@@ -14,16 +23,10 @@ impl UnmineApp{
 impl eframe::App for UnmineApp{
     fn ui(&mut self, ui: &mut Ui, frame: &mut Frame) {
         #[cfg(feature = "profile")]
-        {
-            puffin::profile_function!();
-            //puffin::GlobalProfiler::lock().new_frame();
-            puffin::profile_scope!("load_image");
+        puffin::profile_function!();
 
-            for i in (1..ui.ctx().cumulative_frame_nr().pow(2)) {
-                let e = 99999999/i;
-            }
-            ui.request_repaint()
-        }
+        self.screen.ui(ui,frame);
+        ui.request_repaint();
     }
 }
 

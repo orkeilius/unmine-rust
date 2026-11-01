@@ -1,14 +1,18 @@
+use egui::Context;
 use crate::data::game_state::GameState;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 
-pub fn handle_input(state: &mut GameState){
-    let mouse_pos = state.camera.get_mouse_pos_in_game();
-    // TODO: if is_mouse_button_pressed(MouseButton::Left) {
-    //   handle_discovering(mouse_pos,state);
-    //}
-    //if is_mouse_button_pressed(MouseButton::Right) {
-    //    handle_flaging(mouse_pos,state)
-    //}
+pub fn handle_input(ctx:&Context,state: &mut GameState){
+    #[cfg(feature = "profile")]
+    puffin::profile_function!();
+
+    let mouse_pos = state.camera.get_mouse_pos_in_game(ctx);
+    if ctx.input(|e| e.pointer.primary_pressed()) {
+       handle_discovering(mouse_pos,state);
+    }
+    if ctx.input(|e| e.pointer.secondary_pressed()) {
+        handle_flaging(mouse_pos,state)
+    }
 }
 
 fn handle_discovering(pos: Global2dVec, state: &mut GameState) {

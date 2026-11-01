@@ -1,3 +1,4 @@
+use egui::{Context, Pos2};
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
 use crate::geometry::vector::screen_2d_vec::Screen2dVec;
@@ -24,8 +25,12 @@ impl Camera {
     pub fn get_nearest_world_position(&self, screen_position: Screen2dVec) -> Global2dVec {
         Global2dVec::from(screen_position.scalar_multiply(1.0/self.zoom) - self.position)
     }
-    pub fn get_mouse_pos_in_game(&self) -> Global2dVec {
-        todo!()
-        //TODO: self.get_nearest_world_position(Screen2dVec::from(mouse_position()))
+    pub fn get_mouse_pos_in_game(&self,ctx:&Context) -> Global2dVec {
+        self.get_nearest_world_position(
+
+        Screen2dVec::from(
+            ctx.input(|i| i.pointer.latest_pos())
+                .unwrap_or(Pos2::new(0f32,0f32))
+        ))
     }
 }

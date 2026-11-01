@@ -3,11 +3,11 @@ use crate::data::cell_around::CellAround;
 use crate::data::chunk::{CHUNK_SIZE, Chunk};
 use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
-use crate::geometry::vector::position::Position;
+use crate::geometry::vector::position::Position as _;
 use std::cell::RefCell;
 use std::cmp::min;
 use std::collections::{HashMap, VecDeque};
-use std::hash::{DefaultHasher, Hash, Hasher};
+use std::hash::{DefaultHasher, Hash as _, Hasher as _};
 use std::rc::Rc;
 use crate::data::error::MapError;
 
@@ -32,7 +32,7 @@ const DISPLACEMENT_VEC: [(isize, isize); 8] = [
     (1, 1),
 ];
 
-const MAX_QUEUE_WORK_BY_FRAME: usize = 100;
+const MAX_QUEUE_WORK_BY_FRAME: usize = 10000;
 
 impl GameMap {
     pub fn new(size: Global2dVec, seed: u64, mine_density: f32) -> Self {
@@ -45,13 +45,13 @@ impl GameMap {
     }
     pub fn get_chunk(&mut self, position: Global2dVec) -> Rc<RefCell<Chunk>> {
         if !self.chunks.contains_key(&position) {
-            let new_chunck: Chunk = self.generate_chunk(position);
+            let new_chunck = self.generate_chunk(position);
             self.chunks
                 .insert(position, Rc::from(RefCell::new(new_chunck)));
         }
-        self.chunks.get(&position).unwrap().clone()
+        Rc::clone(self.chunks.get(&position).unwrap())
     }
-    fn generate_chunk(&mut self, position: Global2dVec) -> Chunk {
+    fn generate_chunk(&self, position: Global2dVec) -> Chunk {
         let max_cell_position = Global2dVec::get_chunk_of_pos(position);
         let max_size_abs = self.size.scalar_multiply(0.5);
         let chunk_size = Chunk2dVec {
@@ -89,6 +89,9 @@ impl GameMap {
     }
 
     pub fn resolve_discovery_queue(&mut self) {
+        #[cfg(feature = "profile")]
+        puffin::profile_function!();
+
         let mut resolved = 0usize;
         while let Some(position) = self.discovery_queue.pop_front() {
             let _  = self.discover_cell(position);
