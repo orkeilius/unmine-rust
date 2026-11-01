@@ -31,7 +31,6 @@ impl eframe::App for GameScreen {
             ui.layer_id(),
             ui.available_rect_before_wrap(),
         );
-        //clear_background(BLACK);
 
         handle_input(ui.ctx(), &mut self.game_state);
         self.game_state.update();
