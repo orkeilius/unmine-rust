@@ -7,5 +7,3 @@ pub struct Chunk {
     pub table: [[CellState; CHUNK_SIZE]; CHUNK_SIZE],
     pub size: Chunk2dVec,
 }
-
-

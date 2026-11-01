@@ -53,9 +53,9 @@ const EIGHT: Color32 = Color32::from_rgb(0xcb, 0x00, 0xd6);
 
 #[cfg(test)]
 mod test {
+    use crate::data::cell_around::CellAround;
     use eframe::epaint::Color32;
     use parameterized::parameterized;
-    use crate::data::cell_around::CellAround;
 
     #[parameterized(
         value = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 42 },
@@ -102,6 +102,9 @@ mod test {
         }
     )]
     fn color(cell_around: CellAround, expected_hex: &str) {
-        assert_eq!(cell_around.color(), Color32::from_hex(expected_hex).unwrap());
+        assert_eq!(
+            cell_around.color(),
+            Color32::from_hex(expected_hex).unwrap()
+        );
     }
 }

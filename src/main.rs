@@ -1,6 +1,5 @@
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
-
     #[cfg(feature = "profile")]
     let _puffin_server = {
         puffin::set_scopes_on(true);

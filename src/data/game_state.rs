@@ -14,7 +14,7 @@ impl GameState {
             map: GameMap::new(size, seed, mine_density),
         }
     }
-    
+
     pub fn update(&mut self) {
         self.map.resolve_discovery_queue();
     }
@@ -23,10 +23,10 @@ impl GameState {
 #[cfg(test)]
 mod test {
     use super::*;
-    use parameterized::parameterized;
     use crate::data::cell::CellState;
     use crate::geometry::vector::position::Position;
     use crate::geometry::vector::screen_2d_vec::Screen2dVec;
+    use parameterized::parameterized;
 
     #[parameterized(
         size_x = { 10, 50, 100 },

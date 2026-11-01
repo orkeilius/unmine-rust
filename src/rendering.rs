@@ -3,8 +3,8 @@ use crate::data::game_map::GameMap;
 use crate::geometry::camera::Camera;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
-use egui::{Color32, Context, Painter, Rect, pos2};
 use crate::geometry::vector::screen_2d_vec::Screen2dVec;
+use egui::{Color32, Context, Painter, Rect, pos2};
 
 #[derive(Default)]
 pub struct Renderer {}
@@ -22,19 +22,20 @@ impl Renderer {
         #[cfg(feature = "profile")]
         puffin::profile_function!();
 
-        let screen_min = camera.get_nearest_world_position(Screen2dVec::new(0.,0.));
+        let screen_min = camera.get_nearest_world_position(Screen2dVec::new(0., 0.));
 
         let screen_size = painter.ctx().content_rect().max;
-        let screen_max = camera.get_nearest_world_position(Screen2dVec::new(screen_size.x,screen_size.y));
+        let screen_max =
+            camera.get_nearest_world_position(Screen2dVec::new(screen_size.x, screen_size.y));
 
-        for x in screen_min.x .. screen_max.x+1 {
-            for y in screen_min.y .. screen_max.y+1 {
+        for x in screen_min.x..screen_max.x + 1 {
+            for y in screen_min.y..screen_max.y + 1 {
                 let pos = Global2dVec::new(x, y);
                 self.render_cell(painter, pos, chunk, camera);
             }
         }
 
-        self.render_hover_mouse(ctx,painter, camera);
+        self.render_hover_mouse(ctx, painter, camera);
     }
 
     fn render_cell(
@@ -44,7 +45,6 @@ impl Renderer {
         chunk: &mut GameMap,
         camera: &Camera,
     ) {
-
         let Some(color) = Self::get_cell_color(pos, chunk) else {
             return;
         };
