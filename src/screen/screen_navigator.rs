@@ -1,24 +1,71 @@
+use crate::screen::game_screen::GameScreen;
+use crate::screen::main_screen::MainScreen;
+use crate::screen::screen_state::{Screen, ScreenState};
 use crate::screen::title_screen::TitleScreen;
 use eframe::{App, Frame};
-use egui::{Ui, Widget};
+use egui::emath::TSTransform;
+use egui::{Id, LayerId, Order, Ui, UiBuilder, vec2};
 
 pub struct ScreenNavigator {
-    current_screen: Box<dyn App>,
-    previous_screen_rendered: Option<Box<dyn App>>,
-    transition_animation: f32,
+    current_screen: Box<dyn Screen>,
+    previous_screen: Option<Box<dyn Screen>>,
+    screen_transition: f32,
 }
+
 impl Default for ScreenNavigator {
     fn default() -> Self {
         Self {
             current_screen: Box::new(TitleScreen::default()),
-            previous_screen_rendered: None,
-            transition_animation: -1.,
+            previous_screen: None,
+            screen_transition: 0.,
         }
     }
 }
 
 impl App for ScreenNavigator {
     fn ui(&mut self, ui: &mut Ui, frame: &mut Frame) {
-        self.current_screen.ui(ui, frame);
+        let result = self.current_screen.ui(ui, frame);
+
+        if let Some(previous_screen) = &mut self.previous_screen {
+            #[cfg(feature = "profile")]
+            puffin::profile_scope!("previous screen rendering");
+
+            let layer_id = LayerId::new(Order::Foreground, Id::unique("screen_transition"));
+            ui.scope_builder(
+                UiBuilder::new().layer_id(layer_id).max_rect(ui.max_rect()),
+                |ui| {
+                    ui.ctx().set_transform_layer(
+                        layer_id,
+                        TSTransform::from_translation(vec2(0., -self.screen_transition)),
+                    );
+                    previous_screen.ui(ui, frame);
+                },
+            );
+
+            self.screen_transition += 40.;
+            if self.screen_transition >= ui.max_rect().height() {
+                self.screen_transition = 0.;
+                self.previous_screen = None;
+            }
+        }
+
+        if let Some(screen_state) = result {
+            self.navigate_to(&screen_state);
+        }
+    }
+}
+
+impl ScreenNavigator {
+    fn navigate_to(&mut self, screen_state: &ScreenState) {
+        self.screen_transition = 0.;
+
+        self.previous_screen = Some(std::mem::replace(
+            &mut self.current_screen,
+            match screen_state {
+                ScreenState::Title => Box::new(TitleScreen::default()),
+                ScreenState::MainMenu => Box::new(MainScreen::default()),
+                ScreenState::Game => Box::new(GameScreen::default()),
+            },
+        ));
     }
 }
