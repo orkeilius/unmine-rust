@@ -13,7 +13,7 @@ debug_re-render = []
 
 [dependencies]
 egui = "0.37.0"
-egui_extras = { version = "0.37.0", features = ["all_loaders"] }
+egui_extras = { version = "0.37.0", default-features = false, features = ["image"] }
 eframe = { version = "0.37.0", features = ["persistence"] }
 log = "0.4.27"
 num-traits = "0.2.19"

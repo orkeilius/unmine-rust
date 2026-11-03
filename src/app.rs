@@ -18,7 +18,7 @@ impl UnmineApp {
             #[cfg(not(feature = "benchmark"))]
             screen: Box::new(ScreenNavigator::default()),
             #[cfg(feature = "benchmark")]
-            screen: Box::new(BenchUnzoomScreen::new()),
+            screen: Box::new(BenchUnzoomScreen::default()),
         }
     }
 }
