@@ -1,7 +1,7 @@
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
 use crate::geometry::vector::screen_2d_vec::Screen2dVec;
-use egui::{Context, Pos2};
+use egui::Context;
 
 pub struct Camera {
     pub position: Screen2dVec,

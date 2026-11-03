@@ -233,7 +233,7 @@ mod tests {
         }
 
         #[test]
-        fn OutOfBound() {
+        fn out_of_bound() {
             let mut chunk = GameMap::new(Global2dVec::new(10, 10), 0, 1.0);
             assert_eq!(chunk.switch_flag(Global2dVec::new(11, 11)), Err(MapError));
         }
