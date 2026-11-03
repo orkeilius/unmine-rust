@@ -9,8 +9,8 @@ pub struct Global2dVec {
 }
 
 impl Global2dVec {
-    pub fn get_chunk_of_pos(pos: Global2dVec) -> Global2dVec {
-        Global2dVec {
+    pub fn get_chunk_of_pos(pos: Self) -> Self {
+        Self {
             x: pos.x.div_euclid(256),
             y: pos.y.div_euclid(255),
         }
@@ -39,12 +39,12 @@ impl Position for Global2dVec {
         self.y
     }
     fn new(x: isize, y: isize) -> Self {
-        Global2dVec { x, y }
+        Self { x, y }
     }
 }
 
 impl From<Screen2dVec> for Global2dVec {
     fn from(value: Screen2dVec) -> Self {
-        Global2dVec::new(value.x.floor() as isize, value.y.floor() as isize)
+        Self::new(value.x.floor() as isize, value.y.floor() as isize)
     }
 }

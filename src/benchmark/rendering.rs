@@ -1,7 +1,6 @@
 use crate::data::game_state::GameState;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position as _;
-use crate::input::handle_input;
 use crate::rendering::Renderer;
 use eframe::Frame;
 use egui::{Painter, Ui};
@@ -32,7 +31,6 @@ impl eframe::App for BenchUnzoomScreen {
         );
         //clear_background(BLACK);
 
-        handle_input(ui.ctx(), &mut self.game_state);
         self.game_state.update();
         self.renderer.render_map(
             ui.ctx(),

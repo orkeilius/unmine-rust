@@ -1,11 +1,12 @@
 use crate::data::game_state::GameState;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position as _;
-use crate::input::handle_input;
 use crate::rendering::Renderer;
 use crate::screen::screen_state::{Screen, ScreenState};
 use eframe::Frame;
 use egui::Ui;
+
+mod input;
 
 pub struct GameScreen {
     game_state: GameState,
@@ -39,7 +40,7 @@ impl Screen for GameScreen {
         self.game_state.camera.zoom -= 0.01;
         let painter = ui.painter().with_clip_rect(ui.available_rect_before_wrap());
 
-        handle_input(ui.ctx(), &mut self.game_state);
+        self.handle_input(ui.ctx());
         self.game_state.update();
         self.renderer.render_map(
             ui.ctx(),
