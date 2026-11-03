@@ -3712,7 +3712,6 @@ dependencies = [
  "egui",
  "egui_extras",
  "env_logger",
- "log",
  "num-traits",
  "parameterized",
  "profiling",
