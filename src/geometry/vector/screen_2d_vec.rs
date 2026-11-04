@@ -1,7 +1,7 @@
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
 use egui::Pos2;
-use std::ops::{Add, Sub};
+use std::ops::{Add, AddAssign, Sub};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Screen2dVec {
@@ -36,6 +36,12 @@ impl Add for Screen2dVec {
 
     fn add(self, other: Self) -> Self::Output {
         Self::new(self.x + other.x, self.y + other.y)
+    }
+}
+impl AddAssign for Screen2dVec {
+    fn add_assign(&mut self, rhs: Self) {
+        self.x += rhs.x;
+        self.y += rhs.y;
     }
 }
 
