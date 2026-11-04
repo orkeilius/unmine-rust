@@ -1,23 +1,21 @@
 use crate::data::game_state::GameState;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position as _;
-use crate::rendering::Renderer;
 use crate::screen::screen_state::{Screen, ScreenState};
 use eframe::Frame;
 use egui::Ui;
 
 mod input;
+mod renderer;
 
 pub struct GameScreen {
-    game_state: GameState,
-    renderer: Renderer,
+    pub game_state: GameState,
 }
 
 impl Default for GameScreen {
     fn default() -> Self {
         Self {
             game_state: GameState::new(Global2dVec::new(455, 455), 0, 0.25),
-            renderer: Default::default(),
         }
     }
 }
@@ -27,7 +25,6 @@ impl GameScreen {
         Self {
             game_state: game_state
                 .unwrap_or_else(|| GameState::new(Global2dVec::new(455, 455), 0, 0.05)),
-            renderer: Default::default(),
         }
     }
 }
@@ -37,17 +34,11 @@ impl Screen for GameScreen {
         #[cfg(feature = "profile")]
         puffin::profile_function!();
 
-        self.game_state.camera.zoom -= 0.01;
         let painter = ui.painter().with_clip_rect(ui.available_rect_before_wrap());
 
         self.handle_input(ui.ctx());
         self.game_state.update();
-        self.renderer.render_map(
-            ui.ctx(),
-            &painter,
-            &mut self.game_state.map,
-            &self.game_state.camera,
-        );
+        self.render_map(ui.ctx(), &painter);
 
         None
     }
