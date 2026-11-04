@@ -1,5 +1,5 @@
 use crate::screen::game_screen::GameScreen;
-use crate::screen::screen_state::Screen;
+use crate::screen::screen_state::Screen as _;
 use eframe::Frame;
 use egui::Ui;
 

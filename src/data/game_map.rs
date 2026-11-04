@@ -285,7 +285,6 @@ mod tests {
                 }
             }
             let margin: isize = 100;
-            println!("nb_mine={}", (nb_mine - (size * size) / 2).abs());
             assert!((nb_mine - (size * size) / 2).abs() <= margin);
         }
     }

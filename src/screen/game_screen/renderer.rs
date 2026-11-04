@@ -1,6 +1,6 @@
 use crate::data::cell::CellState;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
-use crate::geometry::vector::position::Position;
+use crate::geometry::vector::position::Position as _;
 use crate::geometry::vector::screen_2d_vec::Screen2dVec;
 use crate::screen::game_screen::GameScreen;
 use eframe::emath::{Rect, pos2};
@@ -25,8 +25,8 @@ impl GameScreen {
             .camera
             .get_nearest_world_position(Screen2dVec::new(screen_size.x, screen_size.y));
 
-        for x in screen_min.x..screen_max.x + 1 {
-            for y in screen_min.y..screen_max.y + 1 {
+        for x in screen_min.x..=screen_max.x {
+            for y in screen_min.y..=screen_max.y {
                 let pos = Global2dVec::new(x, y);
                 self.render_cell(painter, pos);
             }

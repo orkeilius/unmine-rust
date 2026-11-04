@@ -104,7 +104,7 @@ mod test {
     fn color(cell_around: CellAround, expected_hex: &str) {
         assert_eq!(
             cell_around.color(),
-            Color32::from_hex(expected_hex).unwrap()
+            Color32::from_hex(expected_hex).expect("color conversion error")
         );
     }
 }

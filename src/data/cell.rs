@@ -45,6 +45,6 @@ mod test {
             cell_state: val,
             ..Default::default()
         };
-        assert_eq!(cell.state(), val)
+        assert_eq!(cell.state(), val);
     }
 }

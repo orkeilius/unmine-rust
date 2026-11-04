@@ -24,7 +24,7 @@ impl GameState {
 mod test {
     use super::*;
     use crate::data::cell::CellState;
-    use crate::geometry::vector::position::Position;
+    use crate::geometry::vector::position::Position as _;
     use crate::geometry::vector::screen_2d_vec::Screen2dVec;
     use parameterized::parameterized;
 
@@ -59,16 +59,27 @@ mod test {
     )]
     fn update(initial_pos: Global2dVec, neighbor_pos: Global2dVec) {
         let mut game_state = GameState::new(Global2dVec::new(20, 20), 0, 0.0);
-        game_state.map.discover_cell(initial_pos);
+        game_state
+            .map
+            .discover_cell(initial_pos)
+            .expect("cell discovering error in test");
         assert_eq!(
-            game_state.map.get_cell(neighbor_pos).unwrap().state(),
+            game_state
+                .map
+                .get_cell(neighbor_pos)
+                .expect("should get cell")
+                .state(),
             CellState::Hidden
         );
 
         game_state.update();
 
         assert_eq!(
-            game_state.map.get_cell(neighbor_pos).unwrap().state(),
+            game_state
+                .map
+                .get_cell(neighbor_pos)
+                .expect("should get cell")
+                .state(),
             CellState::Discovered
         );
     }
