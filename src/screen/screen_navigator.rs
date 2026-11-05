@@ -37,7 +37,6 @@ impl App for ScreenNavigator {
                 1.,
                 quadratic_in_out,
             );
-            println!("{}", transition);
             ui.scope_builder(
                 UiBuilder::new().layer_id(layer_id).max_rect(ui.max_rect()),
                 |ui| {

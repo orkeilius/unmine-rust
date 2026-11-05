@@ -1,7 +1,7 @@
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Chunk2dVec {
     pub x: u8,
     pub y: u8,
@@ -17,7 +17,7 @@ impl Position for Chunk2dVec {
     }
 
     fn new(x: Self::Coord, y: Self::Coord) -> Self {
-        Chunk2dVec { x, y }
+        Self { x, y }
     }
 }
 
@@ -33,7 +33,7 @@ impl Chunk2dVec {
 
 impl From<Global2dVec> for Chunk2dVec {
     fn from(global_position: Global2dVec) -> Self {
-        Chunk2dVec::new(
+        Self::new(
             global_position.x.abs().rem_euclid(255) as u8,
             global_position.y.abs().rem_euclid(255) as u8,
         )

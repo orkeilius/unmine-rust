@@ -49,7 +49,7 @@ impl GameMap {
             self.chunks
                 .insert(position, Rc::from(RefCell::new(new_chunck)));
         }
-        Rc::clone(self.chunks.get(&position).unwrap())
+        Rc::clone(&self.chunks[&position])
     }
     fn generate_chunk(&self, position: Global2dVec) -> Chunk {
         let max_cell_position = Global2dVec::get_chunk_of_pos(position);
@@ -285,7 +285,6 @@ mod tests {
                 }
             }
             let margin: isize = 100;
-            println!("nb_mine={}", (nb_mine - (size * size) / 2).abs());
             assert!((nb_mine - (size * size) / 2).abs() <= margin);
         }
     }

@@ -14,30 +14,30 @@ pub enum CellAround {
 }
 
 impl CellAround {
-    pub fn new(value: usize) -> CellAround {
+    pub fn new(value: usize) -> Self {
         match value {
-            1 => CellAround::One,
-            2 => CellAround::Two,
-            3 => CellAround::Three,
-            4 => CellAround::Four,
-            5 => CellAround::Five,
-            6 => CellAround::Six,
-            7 => CellAround::Seven,
-            8 => CellAround::Eight,
-            _ => CellAround::Zero,
+            1 => Self::One,
+            2 => Self::Two,
+            3 => Self::Three,
+            4 => Self::Four,
+            5 => Self::Five,
+            6 => Self::Six,
+            7 => Self::Seven,
+            8 => Self::Eight,
+            _ => Self::Zero,
         }
     }
     pub fn color(&self) -> Color32 {
         match self {
-            CellAround::Zero => ZERO,
-            CellAround::One => ONE,
-            CellAround::Two => TWO,
-            CellAround::Three => THREE,
-            CellAround::Four => FOUR,
-            CellAround::Five => FIVE,
-            CellAround::Six => SIX,
-            CellAround::Seven => SEVEN,
-            CellAround::Eight => EIGHT,
+            Self::Zero => ZERO,
+            Self::One => ONE,
+            Self::Two => TWO,
+            Self::Three => THREE,
+            Self::Four => FOUR,
+            Self::Five => FIVE,
+            Self::Six => SIX,
+            Self::Seven => SEVEN,
+            Self::Eight => EIGHT,
         }
     }
 }
@@ -104,7 +104,7 @@ mod test {
     fn color(cell_around: CellAround, expected_hex: &str) {
         assert_eq!(
             cell_around.color(),
-            Color32::from_hex(expected_hex).unwrap()
+            Color32::from_hex(expected_hex).expect("color conversion error")
         );
     }
 }
