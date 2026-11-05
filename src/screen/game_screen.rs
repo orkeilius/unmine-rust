@@ -9,7 +9,10 @@ mod input;
 mod renderer;
 
 pub struct GameScreen {
+    #[cfg(feature = "benchmark")]
     pub game_state: GameState,
+    #[cfg(not(feature = "benchmark"))]
+    game_state: GameState,
 }
 
 impl Default for GameScreen {
