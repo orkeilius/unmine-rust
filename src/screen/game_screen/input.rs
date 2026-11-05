@@ -1,5 +1,4 @@
 use super::GameScreen;
-use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position as _;
 use crate::geometry::vector::screen_2d_vec::Screen2dVec;
 use egui::Context;
@@ -17,18 +16,13 @@ impl GameScreen {
             return;
         };
         let mouse_screen = Screen2dVec::from(mouse_screen);
-        let mouse_pos = self
-            .game_state
-            .camera
-            .get_nearest_world_position(mouse_screen);
 
         self.handle_unzoom(ctx.input(|e| e.smooth_scroll_delta).y, mouse_screen);
 
-        if ctx.input(|e| e.pointer.primary_pressed()) {
-            self.handle_discovering(mouse_pos);
-        }
-        if ctx.input(|e| e.pointer.secondary_pressed()) {
-            self.handle_flagging(mouse_pos);
+        if ctx.input(|e| e.pointer.is_decidedly_dragging()) {
+            self.handle_drag(ctx);
+        } else {
+            self.handle_click(ctx);
         }
     }
 
@@ -49,11 +43,21 @@ impl GameScreen {
         camera.position += mouse_screen.scalar_multiply(1.0 / old_zoom - 1.0 / camera.zoom);
     }
 
-    fn handle_discovering(&mut self, pos: Global2dVec) {
-        let _ = self.game_state.map.discover_cell(pos);
+    fn handle_drag(&mut self, ctx: &Context) {
+        self.game_state.camera.position += Screen2dVec::from(ctx.input(|e| e.pointer.delta()))
+            .scalar_multiply(-1. / self.game_state.camera.zoom);
     }
 
-    fn handle_flagging(&mut self, pos: Global2dVec) {
-        let _ = self.game_state.map.switch_flag(pos);
+    fn handle_click(&mut self, ctx: &Context) {
+        let Some(pos) = self.game_state.camera.get_mouse_pos_in_game(ctx) else {
+            return;
+        };
+
+        if ctx.input(|e| e.pointer.primary_released()) {
+            let _ = self.game_state.map.discover_cell(pos);
+        }
+        if ctx.input(|e| e.pointer.secondary_released()) {
+            let _ = self.game_state.map.switch_flag(pos);
+        }
     }
 }

@@ -1,6 +1,6 @@
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
-use egui::Pos2;
+use egui::{Pos2, Vec2};
 use std::ops::{Add, AddAssign, Sub};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -57,6 +57,11 @@ impl From<(f32, f32)> for Screen2dVec {
 }
 impl From<Pos2> for Screen2dVec {
     fn from(value: Pos2) -> Self {
+        Self::new(value.x, value.y)
+    }
+}
+impl From<Vec2> for Screen2dVec {
+    fn from(value: Vec2) -> Self {
         Self::new(value.x, value.y)
     }
 }
