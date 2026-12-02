@@ -20,7 +20,7 @@ pub struct GameScreen {
 impl Default for GameScreen {
     fn default() -> Self {
         Self {
-            game_state: GameState::new(Global2dVec::new(455, 455), 0, 0.05),
+            game_state: GameState::new(Global2dVec::new(4550, 4550), 0, 0.05),
             renderer: Renderer::default(),
         }
     }
