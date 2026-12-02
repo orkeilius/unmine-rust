@@ -43,11 +43,7 @@ impl Renderer {
     }
 
     fn draw_chunk(&mut self, state: &mut GameState, painter: &Painter, pos: Global2dVec) {
-        if !self.chunk_buffer.contains_key(&pos) {
-            let new_chunk = self.render_chunk(state, painter, pos);
-            self.chunk_buffer.insert(pos, new_chunk);
-        }
-        let texture = self.chunk_buffer.get_mut(&pos).unwrap();
+        let texture = self.get_chunk_buffer(state, painter, pos);
 
         let chunk_min_pos = state
             .camera
@@ -56,8 +52,26 @@ impl Renderer {
             .camera
             .get_screen_space_position(Chunk2dVec::new(255, 255).to_global(&pos));
 
+        if (texture.is_none()) {
+            painter.rect_filled(
+                Rect::from_min_max(
+                    Pos2 {
+                        x: chunk_min_pos.x,
+                        y: chunk_min_pos.y,
+                    },
+                    Pos2 {
+                        x: chunk_max_pos.x,
+                        y: chunk_max_pos.y,
+                    },
+                ),
+                0,
+                Color32::DARK_GRAY,
+            );
+            return;
+        }
+
         painter.image(
-            texture.id(),
+            texture.unwrap().id(),
             Rect::from_min_max(
                 Pos2 {
                     x: chunk_min_pos.x,
@@ -76,10 +90,10 @@ impl Renderer {
     fn get_cell_color(&self, state: &mut GameState, pos: Global2dVec) -> Option<Color32> {
         let cell = state.map.get_cell(pos)?;
         let color = match cell.state() {
-            //CellState::Hidden => Color32::from_rgb(100, 100, 100),
+            CellState::Hidden => Color32::from_rgb(100, 100, 100),
             CellState::Flagged => Color32::from_rgb(255, 100, 100),
-            _ if cell.is_mine() => Color32::from_rgb(255, 0, 0),
-            _ => state.map.get_nb_mine_around(pos).color(),
+            CellState::Discovered if cell.is_mine() => Color32::from_rgb(255, 0, 0),
+            CellState::Discovered => state.map.get_nb_mine_around(pos).color(),
         };
         Some(color)
     }
@@ -103,6 +117,21 @@ impl Renderer {
         );
     }
 
+    fn get_chunk_buffer(
+        &mut self,
+        state: &mut GameState,
+        painter: &Painter,
+        pos: Global2dVec,
+    ) -> Option<&TextureHandle> {
+        //re render if necesary
+        if state.map.updated_chunck_rerender_queue.remove(&pos) {
+            self.chunk_buffer
+                .insert(pos, self.render_chunk(state, painter, pos));
+        }
+
+        self.chunk_buffer.get(&pos)
+    }
+
     fn render_chunk(
         &self,
         state: &mut GameState,
@@ -115,7 +144,7 @@ impl Renderer {
             for y in 0..255 {
                 let cell_pos = Chunk2dVec::new(x, y).to_global(&pos);
                 if let Some(color) = self.get_cell_color(state, cell_pos) {
-                    image.pixels[255usize * (x as usize) + (y as usize)] = color;
+                    image.pixels[255usize * (y as usize) + (x as usize)] = color;
                 }
             }
         }
