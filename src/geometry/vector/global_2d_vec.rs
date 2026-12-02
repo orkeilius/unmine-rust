@@ -9,10 +9,10 @@ pub struct Global2dVec {
 }
 
 impl Global2dVec {
-    pub fn get_chunk_of_pos(pos: Self) -> Self {
+    pub fn get_parent_chunk(self) -> Self {
         Self {
-            x: pos.x.div_euclid(256),
-            y: pos.y.div_euclid(255),
+            x: self.x.div_euclid(256),
+            y: self.y.div_euclid(255),
         }
     }
 }
