@@ -5,7 +5,7 @@ edition = "2024"
 
 [features]
 default = ["debug_full"]
-benchmark = []
+benchmark = ["profile"]
 profile = ["dep:profiling", "dep:puffin", "dep:puffin_http"]
 debug_full = ["debug_task","debug_re-render"]
 debug_task = []
@@ -17,6 +17,7 @@ egui_extras = { version = "0.37.0", default-features = false, features = ["image
 eframe = { version = "0.37.0", features = ["persistence"] }
 num-traits = "0.2.19"
 log = "0.4.35"
+rand = "0.10.4"
 
 [dev-dependencies]
 parameterized = "2.1.0"

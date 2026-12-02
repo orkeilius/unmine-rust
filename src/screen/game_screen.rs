@@ -1,7 +1,6 @@
 use crate::data::game_state::GameState;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position as _;
-use crate::renderer::naive_egui_renderer::NaiveEguiRenderer;
 use crate::renderer::renderer::Renderer;
 use crate::screen::screen_state::{Screen, ScreenState};
 use eframe::Frame;
@@ -15,14 +14,14 @@ pub struct GameScreen {
     #[cfg(not(feature = "benchmark"))]
     game_state: GameState,
 
-    renderer: Box<dyn Renderer>,
+    renderer: Renderer,
 }
 
 impl Default for GameScreen {
     fn default() -> Self {
         Self {
             game_state: GameState::new(Global2dVec::new(455, 455), 0, 0.25),
-            renderer: Box::new(NaiveEguiRenderer::default()),
+            renderer: Renderer::default(),
         }
     }
 }
