@@ -7,7 +7,7 @@ use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position as _;
 use std::cell::RefCell;
 use std::cmp::min;
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::hash::{DefaultHasher, Hash as _, Hasher as _};
 use std::rc::Rc;
 
@@ -19,6 +19,7 @@ pub struct GameMap {
     pub mine_density: f32,
     chunks: HashMap<Global2dVec, Rc<RefCell<Chunk>>>,
     discovery_queue: VecDeque<Global2dVec>,
+    pub updated_chunck_rerender_queue: HashSet<Global2dVec>,
 }
 
 const DISPLACEMENT_VEC: [(isize, isize); 8] = [
@@ -52,7 +53,7 @@ impl GameMap {
         Rc::clone(&self.chunks[&position])
     }
     fn generate_chunk(&self, position: Global2dVec) -> Chunk {
-        let max_cell_position = Global2dVec::get_chunk_of_pos(position);
+        let max_cell_position = position.get_parent_chunk();
         let max_size_abs = self.size.scalar_multiply(0.5);
         let chunk_size = Chunk2dVec {
             x: (min(max_size_abs.x, max_cell_position.x + 255) % 256) as u8,
@@ -85,6 +86,9 @@ impl GameMap {
 
             self.discovery_queue.extend(cells_to_discover);
         }
+
+        self.updated_chunck_rerender_queue
+            .insert(pos.get_parent_chunk());
         Ok(())
     }
 
@@ -120,7 +124,7 @@ impl GameMap {
             return None;
         }
         let chunk_pos = Chunk2dVec::from(position);
-        let chunk_position = Global2dVec::get_chunk_of_pos(position);
+        let chunk_position = position.get_parent_chunk();
         Some(
             self.get_chunk(chunk_position).borrow().table[chunk_pos.x as usize]
                 [chunk_pos.y as usize],
@@ -132,7 +136,7 @@ impl GameMap {
         }
 
         let chunk_pos = Chunk2dVec::from(position);
-        self.get_chunk(Global2dVec::get_chunk_of_pos(position))
+        self.get_chunk(position.get_parent_chunk())
             .borrow_mut()
             .table[chunk_pos.x as usize][chunk_pos.y as usize] = state;
         Ok(())
@@ -175,6 +179,7 @@ impl GameMap {
             _ => return Err(MapError),
         };
         self.set_cell_state(pos, new_statut)?;
+        self.updated_chunck_rerender_queue.insert(pos);
         Ok(())
     }
 }
