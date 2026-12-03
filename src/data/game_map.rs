@@ -1,6 +1,6 @@
 use crate::data::cell::{Cell, CellState};
 use crate::data::cell_around::CellAround;
-use crate::data::chunk::{CHUNK_SIZE, Chunk};
+use crate::data::chunk::{CHUNK_MAX_INDEX, CHUNK_SIZE, Chunk};
 use crate::data::error::MapError;
 use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
@@ -56,8 +56,14 @@ impl GameMap {
         let max_cell_position = position.get_parent_chunk();
         let max_size_abs = self.size.scalar_multiply(0.5);
         let chunk_size = Chunk2dVec {
-            x: (min(max_size_abs.x, max_cell_position.x + 255) % 256) as u8,
-            y: (min(max_size_abs.y, max_cell_position.y + 255) % 256) as u8,
+            x: (min(
+                max_size_abs.x,
+                max_cell_position.x + CHUNK_MAX_INDEX as isize,
+            ) % CHUNK_SIZE as isize) as u8,
+            y: (min(
+                max_size_abs.y,
+                max_cell_position.y + CHUNK_MAX_INDEX as isize,
+            ) % CHUNK_SIZE as isize) as u8,
         };
 
         Chunk {

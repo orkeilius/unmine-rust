@@ -1,3 +1,4 @@
+use crate::data::chunk::CHUNK_SIZE;
 use crate::geometry::vector::position::Position;
 use crate::geometry::vector::screen_2d_vec::Screen2dVec;
 use std::ops::{Add, Sub};
@@ -11,8 +12,8 @@ pub struct Global2dVec {
 impl Global2dVec {
     pub fn get_parent_chunk(self) -> Self {
         Self {
-            x: self.x.div_euclid(256),
-            y: self.y.div_euclid(255),
+            x: self.x.div_euclid(CHUNK_SIZE as isize),
+            y: self.y.div_euclid(CHUNK_SIZE as isize),
         }
     }
 }
