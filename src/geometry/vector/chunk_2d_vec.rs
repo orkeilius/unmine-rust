@@ -23,7 +23,7 @@ impl Position for Chunk2dVec {
 
 impl Chunk2dVec {
     pub fn to_global(&self, chunk_position: &Global2dVec) -> Global2dVec {
-        let cell_position_of_chunk = chunk_position.scalar_multiply(255f32);
+        let cell_position_of_chunk = chunk_position.scalar_multiply(CHUNK_SIZE as f32);
         Global2dVec {
             x: cell_position_of_chunk.x() + self.x() as isize,
             y: cell_position_of_chunk.y() + self.y() as isize,
