@@ -27,7 +27,7 @@ jobs:
           # Invalidate the cache when dependencies change.
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
       - run: rustup update && rustup default
-      - run: cargo build --verbose
+      - run: cargo build --locked --verbose
       - run: cargo test --verbose
 
   clippy_check:
