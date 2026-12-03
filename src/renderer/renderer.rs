@@ -1,4 +1,5 @@
 use crate::data::cell::CellState;
+use crate::data::chunk::{CHUNK_MAX_INDEX, CHUNK_SIZE};
 use crate::data::game_state::GameState;
 use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
@@ -45,14 +46,16 @@ impl Renderer {
     fn draw_chunk(&mut self, state: &mut GameState, painter: &Painter, pos: Global2dVec) {
         let texture = self.get_chunk_buffer(state, painter, pos);
 
+        let next_chunk_pos = Global2dVec::new(1, 1) + pos;
+
         let chunk_min_pos = state
             .camera
             .get_screen_space_position(Chunk2dVec::new(0, 0).to_global(&pos));
         let chunk_max_pos = state
             .camera
-            .get_screen_space_position(Chunk2dVec::new(255, 255).to_global(&pos));
+            .get_screen_space_position(Chunk2dVec::new(0, 0).to_global(&next_chunk_pos));
 
-        if (texture.is_none()) {
+        if texture.is_none() {
             painter.rect_filled(
                 Rect::from_min_max(
                     Pos2 {
@@ -138,13 +141,14 @@ impl Renderer {
         painter: &Painter,
         pos: Global2dVec,
     ) -> TextureHandle {
-        let mut image = ColorImage::filled([255, 255], Color32::from_rgb(100, 100, 100));
+        let mut image =
+            ColorImage::filled([CHUNK_SIZE, CHUNK_SIZE], Color32::from_rgb(100, 100, 100));
 
-        for x in 0..255 {
-            for y in 0..255 {
+        for x in 0..=CHUNK_MAX_INDEX {
+            for y in 0..=CHUNK_MAX_INDEX {
                 let cell_pos = Chunk2dVec::new(x, y).to_global(&pos);
                 if let Some(color) = self.get_cell_color(state, cell_pos) {
-                    image.pixels[255usize * (y as usize) + (x as usize)] = color;
+                    image.pixels[CHUNK_SIZE * (y as usize) + (x as usize)] = color;
                 }
             }
         }

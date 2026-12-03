@@ -1,3 +1,4 @@
+use crate::data::chunk::CHUNK_SIZE;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position;
 
@@ -23,7 +24,7 @@ impl Position for Chunk2dVec {
 
 impl Chunk2dVec {
     pub fn to_global(&self, chunk_position: &Global2dVec) -> Global2dVec {
-        let cell_position_of_chunk = chunk_position.scalar_multiply(255f32);
+        let cell_position_of_chunk = chunk_position.scalar_multiply(CHUNK_SIZE as f32);
         Global2dVec {
             x: cell_position_of_chunk.x() + self.x() as isize,
             y: cell_position_of_chunk.y() + self.y() as isize,
@@ -34,8 +35,8 @@ impl Chunk2dVec {
 impl From<Global2dVec> for Chunk2dVec {
     fn from(global_position: Global2dVec) -> Self {
         Self::new(
-            global_position.x.abs().rem_euclid(255) as u8,
-            global_position.y.abs().rem_euclid(255) as u8,
+            global_position.x.abs().rem_euclid(CHUNK_SIZE.cast_signed()) as u8,
+            global_position.y.abs().rem_euclid(CHUNK_SIZE.cast_signed()) as u8,
         )
     }
 }
@@ -59,8 +60,8 @@ mod test {
         chunk_y = { 0, 10, 20, 20 },
         global_chunk_x = { 0, 1, -1, 2 },
         global_chunk_y = { 0, 2, -2, -3 },
-        expected_global_x = { 0, 260, -245, 520 },
-        expected_global_y = { 0, 520, -490, -745 }
+        expected_global_x = { 0, 261, -246, 522 },
+        expected_global_y = { 0, 522, -492, -748 }
     )]
     fn to_global(
         chunk_x: u8,
@@ -80,8 +81,8 @@ mod test {
     }
 
     #[parameterized(
-        gx = { 0, 15, 255, 256, 510, -10, -255, -256 },
-        gy = { 0, 30, 255, 257, 511, -20, -255, -257 },
+        gx = { 0, 15, 256, 257, 512, -10, -256, -257 },
+        gy = { 0, 30, 256, 258, 513, -20, -256, -258 },
         expected_cx = { 0, 15, 0, 1, 0, 10, 0, 1 },
         expected_cy = { 0, 30, 0, 2, 1, 20, 0, 2 }
     )]
