@@ -12,6 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Cache Cargo artifacts
+        uses: actions/cache@v4
+        with:
+          # Save the registry, git checkouts, and the build output.
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          # Invalidate the cache when dependencies change.
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
       - run: rustup update && rustup default
       - run: cargo build --verbose
       - run: cargo test --verbose
