@@ -2,6 +2,7 @@ use super::GameScreen;
 use crate::geometry::vector::position::Position as _;
 use crate::geometry::vector::screen_2d_vec::Screen2dVec;
 use egui::Context;
+use log::info;
 
 const ZOOM_SPEED: f32 = 0.0015;
 const MAX_ZOOM: f32 = 256.0;
@@ -53,11 +54,15 @@ impl GameScreen {
             return;
         };
 
-        if ctx.input(|e| e.pointer.primary_released()) {
-            let _ = self.game_state.map.discover_cell(pos);
+        if ctx.input(|e| e.pointer.primary_released())
+            && let Err(e) = self.game_state.map.discover_cell(pos)
+        {
+            info!("error on discover cell : {e}");
         }
-        if ctx.input(|e| e.pointer.secondary_released()) {
-            let _ = self.game_state.map.switch_flag(pos);
+        if ctx.input(|e| e.pointer.secondary_released())
+            && let Err(e) = self.game_state.map.switch_flag(pos)
+        {
+            info!("error on switch cell : {e}");
         }
     }
 }

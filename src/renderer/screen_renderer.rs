@@ -40,7 +40,7 @@ impl Renderer {
             }
         }
 
-        self.render_hover_mouse(state, ctx, painter);
+        Self::render_hover_mouse(state, ctx, painter);
     }
 
     fn draw_chunk(&mut self, state: &mut GameState, painter: &Painter, pos: Global2dVec) {
@@ -74,7 +74,7 @@ impl Renderer {
         }
 
         painter.image(
-            texture.unwrap().id(),
+            texture.expect("texture not found").id(),
             Rect::from_min_max(
                 Pos2 {
                     x: chunk_min_pos.x,
@@ -90,7 +90,7 @@ impl Renderer {
         );
     }
 
-    fn get_cell_color(&self, state: &mut GameState, pos: Global2dVec) -> Option<Color32> {
+    fn get_cell_color(state: &mut GameState, pos: Global2dVec) -> Option<Color32> {
         let cell = state.map.get_cell(pos)?;
         let color = match cell.state() {
             CellState::Hidden => Color32::from_rgb(100, 100, 100),
@@ -101,7 +101,7 @@ impl Renderer {
         Some(color)
     }
 
-    fn render_hover_mouse(&self, state: &GameState, ctx: &Context, painter: &Painter) {
+    fn render_hover_mouse(state: &GameState, ctx: &Context, painter: &Painter) {
         #[cfg(feature = "profile")]
         puffin::profile_function!();
         let Some(hovered_cell) = state.camera.get_mouse_pos_in_game(ctx) else {
@@ -129,25 +129,20 @@ impl Renderer {
         //re render if necesary
         if state.map.updated_chunck_rerender_queue.remove(&pos) {
             self.chunk_buffer
-                .insert(pos, self.render_chunk(state, painter, pos));
+                .insert(pos, Self::render_chunk(state, painter, pos));
         }
 
         self.chunk_buffer.get(&pos)
     }
 
-    fn render_chunk(
-        &self,
-        state: &mut GameState,
-        painter: &Painter,
-        pos: Global2dVec,
-    ) -> TextureHandle {
+    fn render_chunk(state: &mut GameState, painter: &Painter, pos: Global2dVec) -> TextureHandle {
         let mut image =
             ColorImage::filled([CHUNK_SIZE, CHUNK_SIZE], Color32::from_rgb(100, 100, 100));
 
         for x in 0..=CHUNK_MAX_INDEX {
             for y in 0..=CHUNK_MAX_INDEX {
                 let cell_pos = Chunk2dVec::new(x, y).to_global(&pos);
-                if let Some(color) = self.get_cell_color(state, cell_pos) {
+                if let Some(color) = Self::get_cell_color(state, cell_pos) {
                     image.pixels[CHUNK_SIZE * (y as usize) + (x as usize)] = color;
                 }
             }

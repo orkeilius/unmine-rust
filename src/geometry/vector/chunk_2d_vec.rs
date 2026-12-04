@@ -35,8 +35,10 @@ impl Chunk2dVec {
 impl From<Global2dVec> for Chunk2dVec {
     fn from(global_position: Global2dVec) -> Self {
         Self::new(
-            global_position.x.abs().rem_euclid(CHUNK_SIZE.cast_signed()) as u8,
-            global_position.y.abs().rem_euclid(CHUNK_SIZE.cast_signed()) as u8,
+            u8::try_from(global_position.x.abs().rem_euclid(CHUNK_SIZE.cast_signed()))
+                .expect("error converting to u8"),
+            u8::try_from(global_position.y.abs().rem_euclid(CHUNK_SIZE.cast_signed()))
+                .expect("error converting to u8"),
         )
     }
 }

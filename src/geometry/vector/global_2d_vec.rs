@@ -12,8 +12,8 @@ pub struct Global2dVec {
 impl Global2dVec {
     pub fn get_parent_chunk(self) -> Self {
         Self {
-            x: self.x.div_euclid(CHUNK_SIZE as isize),
-            y: self.y.div_euclid(CHUNK_SIZE as isize),
+            x: self.x.div_euclid(CHUNK_SIZE.cast_signed()),
+            y: self.y.div_euclid(CHUNK_SIZE.cast_signed()),
         }
     }
 }
@@ -46,6 +46,7 @@ impl Position for Global2dVec {
 
 impl From<Screen2dVec> for Global2dVec {
     fn from(value: Screen2dVec) -> Self {
+        #[expect(clippy::cast_possible_truncation)]
         Self::new(value.x.floor() as isize, value.y.floor() as isize)
     }
 }

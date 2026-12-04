@@ -13,12 +13,12 @@ pub trait Position {
     where
         Self: Sized,
     {
-        let x_f32: f32 = NumCast::from(self.x()).unwrap();
-        let y_f32: f32 = NumCast::from(self.y()).unwrap();
+        let x_f32: f32 = NumCast::from(self.x()).expect("value to big for f32");
+        let y_f32: f32 = NumCast::from(self.y()).expect("value to big for f32");
 
         Self::new(
-            NumCast::from(x_f32 * scalar).unwrap(),
-            NumCast::from(y_f32 * scalar).unwrap(),
+            NumCast::from(x_f32 * scalar).expect("value to big for position"),
+            NumCast::from(y_f32 * scalar).expect("value to big for position"),
         )
     }
 }
