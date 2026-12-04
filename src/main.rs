@@ -1,15 +1,17 @@
+use log::info;
+
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
+    env_logger::init();
+
     #[cfg(feature = "profile")]
     let _puffin_server = {
         puffin::set_scopes_on(true);
         let addr = format!("127.0.0.1:{}", puffin_http::DEFAULT_PORT);
         let server = puffin_http::Server::new(&addr).expect("puffin failed to start");
-        println!("puffin: serving on {addr} — run `puffin_viewer`");
+        info!("puffin: serving on {addr} — run `puffin_viewer`");
         server
     };
-
-    env_logger::init();
 
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()

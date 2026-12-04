@@ -1,7 +1,7 @@
 use crate::data::game_state::GameState;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position as _;
-use crate::renderer::renderer::Renderer;
+use crate::renderer::screen_renderer::Renderer;
 use crate::screen::screen_state::{Screen, ScreenState};
 use eframe::Frame;
 use egui::Ui;

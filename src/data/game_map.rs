@@ -5,6 +5,7 @@ use crate::data::error::MapError;
 use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position as _;
+use log::{trace, warn};
 use std::cell::RefCell;
 use std::cmp::min;
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -55,23 +56,26 @@ impl GameMap {
     fn generate_chunk(&self, position: Global2dVec) -> Chunk {
         let max_cell_position = position.get_parent_chunk();
         let max_size_abs = self.size.scalar_multiply(0.5);
-        let chunk_size = Chunk2dVec {
-            x: (min(
+        let chunk_size = Chunk2dVec::from(Global2dVec {
+            x: min(
                 max_size_abs.x,
                 max_cell_position.x + CHUNK_MAX_INDEX as isize,
-            ) % CHUNK_SIZE as isize) as u8,
-            y: (min(
+            ),
+            y: min(
                 max_size_abs.y,
                 max_cell_position.y + CHUNK_MAX_INDEX as isize,
-            ) % CHUNK_SIZE as isize) as u8,
-        };
+            ),
+        });
 
         Chunk {
+            #[expect(clippy::large_stack_arrays)]
             table: [[CellState::default(); CHUNK_SIZE]; CHUNK_SIZE],
             size: chunk_size,
         }
     }
 
+    /// # Errors
+    /// Will throw error when cell are Out of Bounds
     pub fn discover_cell(&mut self, pos: Global2dVec) -> Result<(), MapError> {
         if self.get_cell_state(pos) != Some(CellState::Hidden) {
             return Err(MapError);
@@ -104,7 +108,9 @@ impl GameMap {
 
         let mut resolved = 0usize;
         while let Some(position) = self.discovery_queue.pop_front() {
-            let _ = self.discover_cell(position);
+            if let Err(e) = self.discover_cell(position) {
+                warn!("error in discovery_queue: {e:?}");
+            }
             resolved += 1;
             if resolved == MAX_QUEUE_WORK_BY_FRAME {
                 break;
@@ -112,9 +118,11 @@ impl GameMap {
         }
 
         #[cfg(feature = "debug_task")]
-        println!("cell in queue : {}", self.discovery_queue.len());
+        trace!("cell in queue : {}", self.discovery_queue.len());
     }
 
+    /// # Errors
+    /// Will return error when the cell is Out of Bounds
     pub fn flag_cell(&mut self, pos: Global2dVec) -> Result<(), MapError> {
         self.set_cell_state(pos, CellState::Flagged)
     }
@@ -178,6 +186,8 @@ impl GameMap {
         float_hash < self.mine_density
     }
 
+    /// # Errors
+    /// Will return error when cell is Out of Bounds
     pub fn switch_flag(&mut self, pos: Global2dVec) -> Result<(), MapError> {
         let new_statut = match self.get_cell_state(pos) {
             Some(CellState::Flagged) => CellState::Hidden,
@@ -193,14 +203,13 @@ impl GameMap {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::geometry::vector::position::Position;
 
     #[test]
     fn get_cell() {
         let mut chunk = GameMap::new(Global2dVec::new(10, 10), 0, 1.0);
 
         assert_eq!(
-            chunk.get_cell(Global2dVec::new(1, 1)).unwrap(),
+            chunk.get_cell(Global2dVec::new(1, 1)).expect("no OoB"),
             Cell::new(CellState::Hidden, true)
         );
         assert_eq!(chunk.get_cell(Global2dVec::new(10, 24)), None);
@@ -213,7 +222,9 @@ mod tests {
             chunk.get_cell_state(Global2dVec::new(0, 0)),
             Some(CellState::Hidden)
         );
-        chunk.flag_cell(Global2dVec::new(0, 0));
+        chunk
+            .flag_cell(Global2dVec::new(0, 0))
+            .expect("expect no error");
         assert_eq!(
             chunk.get_cell_state(Global2dVec::new(0, 0)),
             Some(CellState::Flagged)
@@ -236,7 +247,9 @@ mod tests {
 
             match expected {
                 Ok(expected) => assert_eq!(
-                    chunk.get_cell_state(Global2dVec::new(0, 0)).unwrap(),
+                    chunk
+                        .get_cell_state(Global2dVec::new(0, 0))
+                        .expect("no OoB"),
                     expected
                 ),
                 Err(_) => assert!(result.is_err()),
