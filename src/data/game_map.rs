@@ -121,12 +121,6 @@ impl GameMap {
         trace!("cell in queue : {}", self.discovery_queue.len());
     }
 
-    /// # Errors
-    /// Will return error when the cell is Out of Bounds
-    pub fn flag_cell(&mut self, pos: Global2dVec) -> Result<(), MapError> {
-        self.set_cell_state(pos, CellState::Flagged)
-    }
-
     pub fn get_cell(&mut self, pos: Global2dVec) -> Option<Cell> {
         Some(Cell::new(
             self.get_cell_state(pos)?,
@@ -194,8 +188,9 @@ impl GameMap {
             Some(CellState::Hidden) => CellState::Flagged,
             _ => return Err(MapError),
         };
-        self.set_cell_state(pos, new_statut)?;
-        self.updated_chunck_rerender_queue.insert(pos);
+        self.set_cell_state(pos, new_statut).expect("no error");
+        self.updated_chunck_rerender_queue
+            .insert(pos.get_parent_chunk());
         Ok(())
     }
 }
@@ -215,22 +210,6 @@ mod tests {
         assert_eq!(chunk.get_cell(Global2dVec::new(10, 24)), None);
     }
 
-    #[test]
-    fn flag_cell() {
-        let mut chunk = GameMap::new(Global2dVec::new(10, 10), 0, 1.0);
-        assert_eq!(
-            chunk.get_cell_state(Global2dVec::new(0, 0)),
-            Some(CellState::Hidden)
-        );
-        chunk
-            .flag_cell(Global2dVec::new(0, 0))
-            .expect("expect no error");
-        assert_eq!(
-            chunk.get_cell_state(Global2dVec::new(0, 0)),
-            Some(CellState::Flagged)
-        );
-    }
-
     mod swich_flag {
         use super::*;
         use parameterized::parameterized;
@@ -246,12 +225,18 @@ mod tests {
             let result = chunk.switch_flag(Global2dVec::new(0, 0));
 
             match expected {
-                Ok(expected) => assert_eq!(
-                    chunk
-                        .get_cell_state(Global2dVec::new(0, 0))
-                        .expect("no OoB"),
-                    expected
-                ),
+                Ok(expected) => {
+                    assert_eq!(
+                        chunk
+                            .get_cell_state(Global2dVec::new(0, 0))
+                            .expect("no OoB"),
+                        expected
+                    );
+                    assert_eq!(
+                        chunk.updated_chunck_rerender_queue,
+                        HashSet::from_iter(vec![Global2dVec::new(0, 0)])
+                    );
+                }
                 Err(_) => assert!(result.is_err()),
             }
         }
