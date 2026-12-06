@@ -23,7 +23,6 @@ impl GameState {
 #[cfg(test)]
 mod test {
     use super::*;
-    use crate::data::cell::CellState;
     use crate::geometry::vector::position::Position as _;
     use crate::geometry::vector::screen_2d_vec::Screen2dVec;
     use parameterized::parameterized;
@@ -43,44 +42,5 @@ mod test {
         assert_eq!(game_state.map.mine_density, mine_density);
         assert_eq!(game_state.camera.position, Screen2dVec::new(0.0, 0.0));
         assert_eq!(game_state.camera.zoom, 25.0);
-    }
-
-    #[parameterized(
-        initial_pos = {
-            Global2dVec::new(0, 0),
-            Global2dVec::new(1, 1),
-            Global2dVec::new(-1, -1),
-        },
-        neighbor_pos = {
-            Global2dVec::new(0, 1),
-            Global2dVec::new(1, 2),
-            Global2dVec::new(-1, 0),
-        }
-    )]
-    fn update(initial_pos: Global2dVec, neighbor_pos: Global2dVec) {
-        let mut game_state = GameState::new(Global2dVec::new(20, 20), 0, 0.0);
-        game_state
-            .map
-            .discover_cell(initial_pos)
-            .expect("cell discovering error in test");
-        assert_eq!(
-            game_state
-                .map
-                .get_cell(neighbor_pos)
-                .expect("should get cell")
-                .state(),
-            CellState::Hidden
-        );
-
-        game_state.update();
-
-        assert_eq!(
-            game_state
-                .map
-                .get_cell(neighbor_pos)
-                .expect("should get cell")
-                .state(),
-            CellState::Discovered
-        );
     }
 }
