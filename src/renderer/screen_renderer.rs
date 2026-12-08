@@ -10,7 +10,7 @@ use eframe::epaint::{Color32, Pos2};
 use egui::{ColorImage, Context, Id, ImageData, Painter, TextureHandle, TextureOptions};
 use std::collections::HashMap;
 
-pub const MOUSE_OVER_COLOR: Color32 = Color32::from_rgba_premultiplied(100, 100, 100, 128);
+pub(crate) const MOUSE_OVER_COLOR: Color32 = Color32::from_rgba_premultiplied(100, 100, 100, 128);
 #[derive(Default)]
 pub struct Renderer {
     chunk_buffer: HashMap<Global2dVec, TextureHandle>,
@@ -128,14 +128,21 @@ impl Renderer {
     ) -> Option<&TextureHandle> {
         //re render if necesary
         if state.map.updated_chunck_rerender_queue.remove(&pos) {
-            self.chunk_buffer
-                .insert(pos, Self::render_chunk(state, painter, pos));
+            let texture = Self::render_chunk(state, pos);
+            let name = format!("chunk-0-{}-{}", pos.x, pos.y);
+            let texture_id = painter.ctx().load_texture_cached(
+                name.clone(),
+                Id::unique(name),
+                ImageData::from(texture),
+                TextureOptions::NEAREST,
+            );
+            self.chunk_buffer.insert(pos, texture_id);
         }
 
         self.chunk_buffer.get(&pos)
     }
 
-    fn render_chunk(state: &mut GameState, painter: &Painter, pos: Global2dVec) -> TextureHandle {
+    fn render_chunk(state: &mut GameState, pos: Global2dVec) -> ColorImage {
         let mut image =
             ColorImage::filled([CHUNK_SIZE, CHUNK_SIZE], Color32::from_rgb(100, 100, 100));
 
@@ -147,12 +154,209 @@ impl Renderer {
                 }
             }
         }
+        image
+    }
+}
 
-        painter.ctx().load_texture_cached(
-            "chunk",
-            Id::unique(format!("chunk-0-{}-{}", pos.x, pos.y)),
-            ImageData::from(image),
-            TextureOptions::NEAREST,
-        )
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::data::cell::CellState;
+    use crate::data::cell_around::CellAround;
+    use egui::LayerId;
+    use parameterized::parameterized;
+
+    const DEFAULT_SIZE: isize = 1024;
+    const DEFAULT_SEED: u64 = 42;
+    const ORIGIN: Global2dVec = Global2dVec { x: 0, y: 0 };
+
+    fn create_state_with_size(size: isize, mine_density: f32) -> GameState {
+        GameState::new(Global2dVec::new(size, size), DEFAULT_SEED, mine_density)
+    }
+
+    fn create_state(mine_density: f32) -> GameState {
+        create_state_with_size(DEFAULT_SIZE, mine_density)
+    }
+
+    mod render_chunk {
+        use super::*;
+
+        #[test]
+        fn uncovered() {
+            let mut state = create_state(0.25);
+            let image = Renderer::render_chunk(&mut state, ORIGIN);
+            verify(
+                &image,
+                &ColorImage::filled([CHUNK_SIZE, CHUNK_SIZE], Color32::from_rgb(100, 100, 100)),
+            );
+        }
+
+        #[test]
+        fn discovered_cell() {
+            let mut state = create_state(0.0);
+            state
+                .map
+                .discover_cell(ORIGIN)
+                .expect("cell should be discoverable");
+
+            let image = Renderer::render_chunk(&mut state, ORIGIN);
+
+            let mut expected =
+                ColorImage::filled([CHUNK_SIZE, CHUNK_SIZE], Color32::from_rgb(100, 100, 100));
+            expected.pixels[0] = CellAround::Zero.color();
+
+            verify(&image, &expected);
+        }
+
+        fn verify(image: &ColorImage, expected: &ColorImage) {
+            assert_eq!(image.size, [CHUNK_SIZE, CHUNK_SIZE]);
+            for (index, pixel) in image.pixels.iter().enumerate() {
+                assert_eq!(pixel, &expected.pixels[index], "testing pixel nb {index}");
+            }
+        }
+    }
+
+    mod get_cell_color {
+        use super::*;
+
+        #[parameterized(
+            state = {
+                CellState::Hidden,
+                CellState::Flagged,
+                CellState::Discovered,
+                CellState::Discovered,
+            },
+            mine_density = { 0.0, 0.0, 0.0, 1.0 },
+            expected = {
+                Color32::from_rgb(100, 100, 100),
+                Color32::from_rgb(255, 100, 100),
+                CellAround::Zero.color(),
+                Color32::from_rgb(255, 0, 0),
+            }
+        )]
+        fn color(state: CellState, mine_density: f32, expected: Color32) {
+            let mut game_state = create_state(mine_density);
+
+            match state {
+                CellState::Hidden => {}
+                CellState::Flagged => game_state
+                    .map
+                    .switch_flag(ORIGIN)
+                    .expect("cell should be flaggable"),
+                CellState::Discovered => game_state
+                    .map
+                    .discover_cell(ORIGIN)
+                    .expect("cell should be discoverable"),
+            }
+
+            assert_eq!(
+                Renderer::get_cell_color(&mut game_state, ORIGIN),
+                Some(expected)
+            );
+        }
+
+        #[test]
+        fn out_of_bounds_returns_none() {
+            let mut game_state = create_state_with_size(10, 0.0);
+
+            assert_eq!(
+                Renderer::get_cell_color(&mut game_state, Global2dVec::new(10, 0)),
+                None
+            );
+        }
+    }
+
+    mod get_chunk_buffer {
+        use super::*;
+
+        struct TestContext {
+            state: GameState,
+            renderer: Renderer,
+            painter: Painter,
+        }
+
+        impl TestContext {
+            fn new(mine_density: f32) -> Self {
+                Self {
+                    state: create_state(mine_density),
+                    renderer: Renderer::default(),
+                    painter: Painter::new(
+                        Context::default(),
+                        LayerId::background(),
+                        Rect::EVERYTHING,
+                    ),
+                }
+            }
+
+            fn queue_chunk(&mut self, pos: Global2dVec) {
+                self.state.map.updated_chunck_rerender_queue.insert(pos);
+            }
+
+            fn get_chunk_buffer(&mut self, pos: Global2dVec) -> Option<&TextureHandle> {
+                self.renderer
+                    .get_chunk_buffer(&mut self.state, &self.painter, pos)
+            }
+        }
+
+        #[test]
+        fn returns_none_when_not_queued_and_not_cached() {
+            let mut context = TestContext::new(0.0);
+
+            assert!(context.get_chunk_buffer(ORIGIN).is_none());
+            assert!(context.renderer.chunk_buffer.is_empty());
+        }
+
+        #[test]
+        fn renders_and_caches_chunk_when_queued() {
+            let mut context = TestContext::new(0.0);
+            context.queue_chunk(ORIGIN);
+
+            let texture_size = context
+                .get_chunk_buffer(ORIGIN)
+                .expect("chunk should be rendered")
+                .size();
+
+            assert_eq!(texture_size, [CHUNK_SIZE, CHUNK_SIZE]);
+            assert!(
+                !context
+                    .state
+                    .map
+                    .updated_chunck_rerender_queue
+                    .contains(&ORIGIN)
+            );
+            assert!(context.renderer.chunk_buffer.contains_key(&ORIGIN));
+        }
+
+        #[test]
+        fn returns_cached_chunk_when_not_queued() {
+            let mut context = TestContext::new(0.0);
+            context.queue_chunk(ORIGIN);
+
+            let texture_id = context
+                .get_chunk_buffer(ORIGIN)
+                .expect("chunk should be rendered")
+                .id();
+
+            let cached_texture_id = context
+                .get_chunk_buffer(ORIGIN)
+                .expect("chunk should already be cached")
+                .id();
+
+            assert_eq!(texture_id, cached_texture_id);
+        }
+
+        #[test]
+        fn does_not_cache_other_chunks() {
+            let mut context = TestContext::new(0.0);
+            let other_pos = Global2dVec::new(1, 0);
+            context.queue_chunk(ORIGIN);
+
+            context
+                .get_chunk_buffer(ORIGIN)
+                .expect("chunk should be rendered");
+
+            assert!(context.renderer.chunk_buffer.contains_key(&ORIGIN));
+            assert!(!context.renderer.chunk_buffer.contains_key(&other_pos));
+        }
     }
 }
