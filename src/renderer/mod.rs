@@ -1,1 +1,1 @@
-pub mod screen_renderer;
+pub(crate) mod screen_renderer;

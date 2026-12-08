@@ -31,3 +31,69 @@ impl Camera {
         Some(self.get_nearest_world_position(Screen2dVec::from(pos)))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use parameterized::parameterized;
+
+    #[parameterized(
+        camera_x = {0.,1.,-1.,-1.,30.,0.,-2.},
+        camera_y = {0.,1.,-1.,-1.,25.,0.,-2.},
+        zoom = {1.,1.,1.,1.,1.,123.,0.25},
+        pos_x = { 0, 0, 0 ,27,423,1000,300},
+        pos_y = { 0, 0, 0 ,1000,54,2000,450},
+        expected_x = { 0., -1., 1., 28.,393.,123000.,75.5},
+        expected_y = { 0., -1., 1., 1001.,29.,246000.,113.}
+    )]
+    fn get_screen_space_position(
+        camera_x: f32,
+        camera_y: f32,
+        zoom: f32,
+        pos_x: isize,
+        pos_y: isize,
+        expected_x: f32,
+        expected_y: f32,
+    ) {
+        let camera = Camera {
+            position: Screen2dVec::new(camera_x, camera_y),
+            zoom,
+        };
+        let input = Global2dVec::new(pos_x, pos_y);
+
+        assert_eq!(
+            camera.get_screen_space_position(input),
+            Screen2dVec::new(expected_x, expected_y)
+        );
+    }
+
+    #[parameterized(
+        camera_x = {0.,1.,-1.,-1.,30.,0.,-2.},
+        camera_y = {0.,1.,-1.,-1.,25.,0.,-2.},
+        zoom = {1.,1.,1.,1.,1.,123.,0.25},
+        expected_x = { 0, 0, 0 ,27,423,1000,300},
+        expected_y = { 0, 0, 0 ,1000,54,2000,450},
+        pos_x = { 0., -1., 1., 28.,393.,123010.,75.5},
+        pos_y = { 0., -1., 1., 1001.,29.,246010.,113.}
+    )]
+    fn get_nearest_world_position(
+        camera_x: f32,
+        camera_y: f32,
+        zoom: f32,
+        pos_x: f32,
+        pos_y: f32,
+        expected_x: isize,
+        expected_y: isize,
+    ) {
+        let camera = Camera {
+            position: Screen2dVec::new(camera_x, camera_y),
+            zoom,
+        };
+        let input = Screen2dVec::new(pos_x, pos_y);
+
+        assert_eq!(
+            camera.get_nearest_world_position(input),
+            Global2dVec::new(expected_x, expected_y)
+        );
+    }
+}

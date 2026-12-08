@@ -50,3 +50,81 @@ impl From<Screen2dVec> for Global2dVec {
         Self::new(value.x.floor() as isize, value.y.floor() as isize)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use parameterized::parameterized;
+    #[parameterized(
+        pos_x = {0,1,-1,10,255,2000},
+        pos_y = {0,1,-1,10,256,-2000},
+        expected_x = {0,0,-1,0,0,7},
+        expected_y = {0,0,-1,0,1,-8}
+    )]
+    fn get_parent_chunk(pos_x: isize, pos_y: isize, expected_x: isize, expected_y: isize) {
+        let input = Global2dVec { x: pos_x, y: pos_y };
+        assert_eq!(
+            input.get_parent_chunk(),
+            Global2dVec {
+                x: expected_x,
+                y: expected_y
+            }
+        );
+    }
+
+    #[parameterized(
+        in1_x = {0, 100},
+        in1_y = {0, -100},
+        in2_x = {1, -50},
+        in2_y = {1, 0},
+        expected_x = {-1,150},
+        expected_y = {-1,-100}
+    )]
+    fn sub(
+        in1_x: isize,
+        in1_y: isize,
+        in2_x: isize,
+        in2_y: isize,
+        expected_x: isize,
+        expected_y: isize,
+    ) {
+        let input1 = Global2dVec { x: in1_x, y: in1_y };
+        let input2 = Global2dVec { x: in2_x, y: in2_y };
+
+        assert_eq!(
+            input1 - input2,
+            Global2dVec {
+                x: expected_x,
+                y: expected_y
+            }
+        );
+    }
+
+    #[parameterized(
+        in1_x = {0, 100},
+        in1_y = {0, -100},
+        in2_x = {1, -50},
+        in2_y = {1, 0},
+        expected_x = {1,50},
+        expected_y = {1,-100}
+    )]
+    fn add(
+        in1_x: isize,
+        in1_y: isize,
+        in2_x: isize,
+        in2_y: isize,
+        expected_x: isize,
+        expected_y: isize,
+    ) {
+        let input1 = Global2dVec { x: in1_x, y: in1_y };
+        let input2 = Global2dVec { x: in2_x, y: in2_y };
+
+        assert_eq!(
+            input1 + input2,
+            Global2dVec {
+                x: expected_x,
+                y: expected_y
+            }
+        );
+    }
+}
