@@ -1,4 +1,3 @@
-
 pub mod color {
     use egui::Color32;
 
@@ -24,5 +23,4 @@ pub mod color {
     pub const CELL_6: Color32 = Color32::from_rgb(0xf7, 0xbe, 0x16);
     pub const CELL_7: Color32 = Color32::from_rgb(0xf9, 0x6d, 0x15);
     pub const CELL_8: Color32 = Color32::from_rgb(0xcb, 0x00, 0xd6);
-
 }

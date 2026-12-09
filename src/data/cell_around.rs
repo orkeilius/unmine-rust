@@ -1,5 +1,5 @@
-use egui::Color32;
 use crate::theme::color::{CELL_0, CELL_1, CELL_2, CELL_3, CELL_4, CELL_5, CELL_6, CELL_7, CELL_8};
+use egui::Color32;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum CellAround {
@@ -42,7 +42,6 @@ impl CellAround {
         }
     }
 }
-
 
 #[cfg(test)]
 mod test {
