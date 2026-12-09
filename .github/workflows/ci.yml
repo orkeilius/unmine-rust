@@ -59,6 +59,13 @@ jobs:
       - name: Run Clippy
         run: cargo clippy --all-targets --all-features -- --deny warnings
 
+  fmt_check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run fmt
+        run: cargo fmt --all --check
+
   sonarqube:
     name: SonarQube
     needs: build_and_test
