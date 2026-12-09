@@ -1,17 +1,16 @@
 use crate::screen::screen_state::{Screen, ScreenState};
 use eframe::Frame;
-use egui::{Color32, Image, ImageSource, TextureOptions, Ui, include_image, vec2};
+use egui::{Image, ImageSource, TextureOptions, Ui, include_image, vec2};
+use crate::theme::color;
 
 const LOGO: ImageSource<'_> = include_image!("../../assets/image/title.png");
-
-const BG_COLOR: Color32 = Color32::from_rgb(100, 100, 100);
 
 #[derive(Default)]
 pub struct TitleScreen {}
 
 impl Screen for TitleScreen {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) -> Option<ScreenState> {
-        ui.painter().rect_filled(ui.max_rect(), 0., BG_COLOR);
+        ui.painter().rect_filled(ui.max_rect(), 0., color::TITLE_BACKGROUND);
 
         ui.centered_and_justified(|ui| {
             ui.add(
