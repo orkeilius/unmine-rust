@@ -10,3 +10,4 @@ pub use app::UnmineApp;
 #[cfg(feature = "benchmark")]
 pub mod benchmark;
 mod renderer;
+mod theme;

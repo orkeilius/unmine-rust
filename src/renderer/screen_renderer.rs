@@ -5,12 +5,13 @@ use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position as _;
 use crate::geometry::vector::screen_2d_vec::Screen2dVec;
+use crate::theme::color;
+use crate::theme::color::{CELL_FLAGGED, CELL_HIDDEN, CELL_MINE};
 use eframe::emath::{Rect, pos2};
 use eframe::epaint::{Color32, Pos2};
 use egui::{ColorImage, Context, Id, ImageData, Painter, TextureHandle, TextureOptions};
 use std::collections::HashMap;
 
-pub(crate) const MOUSE_OVER_COLOR: Color32 = Color32::from_rgba_premultiplied(100, 100, 100, 128);
 #[derive(Default)]
 pub struct Renderer {
     chunk_buffer: HashMap<Global2dVec, TextureHandle>,
@@ -68,7 +69,7 @@ impl Renderer {
                     },
                 ),
                 0,
-                Color32::DARK_GRAY,
+                color::CHUNK_NOT_RENDERED,
             );
             return;
         }
@@ -86,16 +87,16 @@ impl Renderer {
                 },
             ),
             Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
-            Color32::WHITE,
+            color::CELL_0,
         );
     }
 
     fn get_cell_color(state: &mut GameState, pos: Global2dVec) -> Option<Color32> {
         let cell = state.map.get_cell(pos)?;
         let color = match cell.state() {
-            CellState::Hidden => Color32::from_rgb(100, 100, 100),
-            CellState::Flagged => Color32::from_rgb(255, 100, 100),
-            CellState::Discovered if cell.is_mine() => Color32::from_rgb(255, 0, 0),
+            CellState::Hidden => CELL_HIDDEN,
+            CellState::Flagged => CELL_FLAGGED,
+            CellState::Discovered if cell.is_mine() => CELL_MINE,
             CellState::Discovered => state.map.get_nb_mine_around(pos).color(),
         };
         Some(color)
@@ -116,7 +117,7 @@ impl Renderer {
                 max: pos2(pos.x + state.camera.zoom, pos.y + state.camera.zoom),
             },
             0,
-            MOUSE_OVER_COLOR,
+            color::MOUSE_OVER_COLOR,
         );
     }
 
@@ -143,8 +144,7 @@ impl Renderer {
     }
 
     fn render_chunk(state: &mut GameState, pos: Global2dVec) -> ColorImage {
-        let mut image =
-            ColorImage::filled([CHUNK_SIZE, CHUNK_SIZE], Color32::from_rgb(100, 100, 100));
+        let mut image = ColorImage::filled([CHUNK_SIZE, CHUNK_SIZE], CELL_HIDDEN);
 
         for x in 0..=CHUNK_MAX_INDEX {
             for y in 0..=CHUNK_MAX_INDEX {
@@ -187,7 +187,7 @@ mod tests {
             let image = Renderer::render_chunk(&mut state, ORIGIN);
             verify(
                 &image,
-                &ColorImage::filled([CHUNK_SIZE, CHUNK_SIZE], Color32::from_rgb(100, 100, 100)),
+                &ColorImage::filled([CHUNK_SIZE, CHUNK_SIZE], CELL_HIDDEN),
             );
         }
 
@@ -201,8 +201,7 @@ mod tests {
 
             let image = Renderer::render_chunk(&mut state, ORIGIN);
 
-            let mut expected =
-                ColorImage::filled([CHUNK_SIZE, CHUNK_SIZE], Color32::from_rgb(100, 100, 100));
+            let mut expected = ColorImage::filled([CHUNK_SIZE, CHUNK_SIZE], CELL_HIDDEN);
             expected.pixels[0] = CellAround::Zero.color();
 
             verify(&image, &expected);
@@ -218,6 +217,7 @@ mod tests {
 
     mod get_cell_color {
         use super::*;
+        use crate::theme::color::CELL_0;
 
         #[parameterized(
             state = {
@@ -228,10 +228,10 @@ mod tests {
             },
             mine_density = { 0.0, 0.0, 0.0, 1.0 },
             expected = {
-                Color32::from_rgb(100, 100, 100),
-                Color32::from_rgb(255, 100, 100),
-                CellAround::Zero.color(),
-                Color32::from_rgb(255, 0, 0),
+                CELL_HIDDEN,
+                CELL_FLAGGED,
+                CELL_0,
+                CELL_MINE
             }
         )]
         fn color(state: CellState, mine_density: f32, expected: Color32) {

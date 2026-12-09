@@ -1,3 +1,4 @@
+use crate::theme::color::{CELL_0, CELL_1, CELL_2, CELL_3, CELL_4, CELL_5, CELL_6, CELL_7, CELL_8};
 use egui::Color32;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
@@ -29,27 +30,18 @@ impl CellAround {
     }
     pub fn color(&self) -> Color32 {
         match self {
-            Self::Zero => ZERO,
-            Self::One => ONE,
-            Self::Two => TWO,
-            Self::Three => THREE,
-            Self::Four => FOUR,
-            Self::Five => FIVE,
-            Self::Six => SIX,
-            Self::Seven => SEVEN,
-            Self::Eight => EIGHT,
+            Self::Zero => CELL_0,
+            Self::One => CELL_1,
+            Self::Two => CELL_2,
+            Self::Three => CELL_3,
+            Self::Four => CELL_4,
+            Self::Five => CELL_5,
+            Self::Six => CELL_6,
+            Self::Seven => CELL_7,
+            Self::Eight => CELL_8,
         }
     }
 }
-const ZERO: Color32 = Color32::from_rgb(0xff, 0xff, 0xff);
-const ONE: Color32 = Color32::from_rgb(0x8A, 0xC0, 0xD1);
-const TWO: Color32 = Color32::from_rgb(0x29, 0x34, 0x62);
-const THREE: Color32 = Color32::from_rgb(0xa8, 0xff, 0x3e);
-const FOUR: Color32 = Color32::from_rgb(0x2b, 0x58, 0x0c);
-const FIVE: Color32 = Color32::from_rgb(0x8b, 0x8a, 0x8b);
-const SIX: Color32 = Color32::from_rgb(0xf7, 0xbe, 0x16);
-const SEVEN: Color32 = Color32::from_rgb(0xf9, 0x6d, 0x15);
-const EIGHT: Color32 = Color32::from_rgb(0xcb, 0x00, 0xd6);
 
 #[cfg(test)]
 mod test {
