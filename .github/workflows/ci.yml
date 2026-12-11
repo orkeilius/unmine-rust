@@ -9,34 +9,36 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  # Incremental artifacts are useless across CI runs and bloat the cache.
+  CARGO_INCREMENTAL: "0"
 
 jobs:
   build_and_test:
     name: Rust project - latest
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - name: Cache Cargo artifacts
-        uses: actions/cache@v4
-        with:
-          # Save the registry, git checkouts, and the build output.
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-          # Invalidate the cache when dependencies change.
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+      - uses: actions/checkout@v7.0.1
 
-      - name: Install tools
+      - name: Install Rust toolchain
         run: |
-          rustup update && rustup default
+          rustup update stable
+          rustup default stable
           rustup component add llvm-tools-preview
-          cargo install cargo-llvm-cov --version 0.9.2
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-on-failure: true
+
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # 2.90.19
+        with:
+          tool: cargo-llvm-cov@0.9.2
       - run: cargo build --locked --verbose
       - name: Run tests with coverage
         run: cargo llvm-cov --locked --all-features --lcov --output-path lcov.info
       - name: Upload coverage report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: coverage-report
           path: lcov.info
@@ -45,24 +47,18 @@ jobs:
   clippy_check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Cache Cargo artifacts
-        uses: actions/cache@v4
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          # Save the registry, git checkouts, and the build output.
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-          # Invalidate the cache when dependencies change.
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          cache-on-failure: true
       - name: Run Clippy
         run: cargo clippy --all-targets --all-features -- --deny warnings
 
   fmt_check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Run fmt
         run: cargo fmt --all --check
 
