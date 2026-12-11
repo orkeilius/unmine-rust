@@ -83,6 +83,8 @@ impl GameMap {
 
         self.set_cell_state(pos, CellState::Discovered)?;
 
+        self.nb_cell_discover += 1;
+
         if self.get_nb_mine_around(pos) == CellAround::Zero {
             let cells_to_discover: Vec<Global2dVec> = DISPLACEMENT_VEC
                 .iter()
@@ -202,6 +204,16 @@ impl GameMap {
         self.updated_chunck_rerender_queue
             .insert(pos.get_parent_chunk());
         Ok(())
+    }
+
+    pub fn get_nb_cell_to_discover(&self) -> usize {
+        let cell_in_map = (self.size.x * self.size.y) as usize;
+        let nb_mine_in_map = (cell_in_map as f32 * self.mine_density) as usize;
+        cell_in_map - nb_mine_in_map
+    }
+
+    pub fn get_cell_in_discovery_queue(&self) -> usize {
+        self.discovery_queue.len()
     }
 }
 
