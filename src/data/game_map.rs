@@ -34,7 +34,7 @@ const DISPLACEMENT_VEC: [(isize, isize); 8] = [
     (1, 1),
 ];
 
-const MAX_QUEUE_WORK_BY_FRAME: usize = 10000;
+const MAX_QUEUE_WORK_BY_FRAME: usize = 100000;
 
 impl GameMap {
     pub fn new(size: Global2dVec, seed: u64, mine_density: f32) -> Self {
@@ -167,10 +167,20 @@ impl GameMap {
         )
     }
     pub fn is_in_bounds(&self, position: &Global2dVec) -> bool {
-        position.x.abs() < self.size.x / 2 && position.y.abs() < self.size.y / 2
+        Self::is_in_bound_1d(position.x, self.size.x)
+            && Self::is_in_bound_1d(position.y, self.size.y)
     }
+    fn is_in_bound_1d(pos: isize, size: isize) -> bool {
+        // bias because of zero
+        // so size 10 = [-4,5] = 10 element
+        let bias = isize::from(pos > 0);
 
+        pos.abs() * 2 < size + bias
+    }
     pub fn calculate_cell_mine(&self, cell_pos: Global2dVec) -> bool {
+        if !self.is_in_bounds(&cell_pos) {
+            return false;
+        }
         let mut hasher = DefaultHasher::new();
         cell_pos.x().hash(&mut hasher);
         cell_pos.y().hash(&mut hasher);
@@ -198,6 +208,7 @@ impl GameMap {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use parameterized::parameterized;
 
     #[test]
     fn get_cell() {
@@ -252,7 +263,7 @@ mod tests {
         #[test]
         fn return_true_on_full() {
             let chunk = GameMap::new(Global2dVec::new(10, 10), 0, 1.0);
-            assert!(chunk.calculate_cell_mine(Global2dVec::new(4, 5)));
+            assert!(chunk.calculate_cell_mine(Global2dVec::new(4, 4)));
         }
         #[test]
         fn return_false_on_empty() {
@@ -272,9 +283,9 @@ mod tests {
 
         #[test]
         fn return_value_depending_on_seed() {
-            let chunk1 = GameMap::new(Global2dVec::new(10, 10), 0, 0.5);
+            let chunk1 = GameMap::new(Global2dVec::new(20, 20), 0, 0.5);
             let value1 = chunk1.calculate_cell_mine(Global2dVec::new(5, 5));
-            let chunk2 = GameMap::new(Global2dVec::new(10, 10), 1, 0.5);
+            let chunk2 = GameMap::new(Global2dVec::new(20, 20), 1, 0.5);
             let value2 = chunk2.calculate_cell_mine(Global2dVec::new(5, 5));
             assert_ne!(value1, value2);
         }
@@ -282,7 +293,7 @@ mod tests {
         #[test]
         fn return_density_return_good_nb_bob() {
             let size = u8::MAX as isize;
-            let chunk = GameMap::new(Global2dVec::new(0, 0), 1, 0.50);
+            let chunk = GameMap::new(Global2dVec::new(size * 2, size * 2), 1, 0.50);
 
             let mut nb_mine: isize = 0;
 
@@ -296,5 +307,14 @@ mod tests {
             let margin: isize = 100;
             assert!((nb_mine - (size * size) / 2).abs() <= margin);
         }
+    }
+
+    #[parameterized(
+        pos={5,-5,-4,0,-1,1,33,34,-33,-32},
+        size={10,10,10,1,1,1,66,66,66,66},
+        expected={true,false,true,true,false,false,true,false,false,true},
+    )]
+    fn is_in_bounds_1d(pos: isize, size: isize, expected: bool) {
+        assert_eq!(GameMap::is_in_bound_1d(pos, size), expected);
     }
 }
