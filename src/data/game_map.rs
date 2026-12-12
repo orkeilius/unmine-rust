@@ -34,7 +34,7 @@ const DISPLACEMENT_VEC: [(isize, isize); 8] = [
     (1, 1),
 ];
 
-const MAX_QUEUE_WORK_BY_FRAME: usize = 100000;
+const MAX_QUEUE_WORK_BY_FRAME: usize = 1000000;
 
 impl GameMap {
     pub fn new(size: Global2dVec, seed: u64, mine_density: f32) -> Self {
