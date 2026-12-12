@@ -5,7 +5,7 @@ pub enum CellState {
     Flagged,
     Discovered,
 }
-#[derive(PartialEq, Eq, Debug, Default)]
+#[derive(PartialEq, Eq, Debug, Default, Copy, Clone)]
 pub struct Cell {
     cell_state: CellState,
     is_mine: bool,
