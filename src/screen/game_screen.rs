@@ -1,6 +1,7 @@
 use crate::data::game_state::GameState;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position as _;
+use crate::renderer::debug_renderer::DebugRenderer;
 use crate::renderer::screen_renderer::Renderer;
 use crate::screen::screen_state::{Screen, ScreenState};
 use eframe::Frame;
@@ -15,23 +16,15 @@ pub struct GameScreen {
     game_state: GameState,
 
     renderer: Renderer,
+    debug_renderer: DebugRenderer,
 }
 
 impl Default for GameScreen {
     fn default() -> Self {
         Self {
-            game_state: GameState::new(Global2dVec::new(4550, 4550), 0, 0.09),
+            game_state: GameState::new(Global2dVec::new(100000, 100000), 1, 0.09),
             renderer: Renderer::default(),
-        }
-    }
-}
-
-impl GameScreen {
-    pub fn new(game_state: Option<GameState>) -> Self {
-        Self {
-            game_state: game_state
-                .unwrap_or_else(|| GameState::new(Global2dVec::new(455, 455), 0, 0.05)),
-            ..Self::default()
+            debug_renderer: DebugRenderer {},
         }
     }
 }
@@ -48,6 +41,17 @@ impl Screen for GameScreen {
         self.renderer
             .render_map(&mut self.game_state, ui.ctx(), &painter);
 
+        self.debug_renderer.ui(ui, &self.game_state);
         None
+    }
+}
+
+impl GameScreen {
+    pub fn new(game_state: Option<GameState>) -> Self {
+        Self {
+            game_state: game_state
+                .unwrap_or_else(|| GameState::new(Global2dVec::new(40, 40), 0, 0.01)),
+            ..Self::default()
+        }
     }
 }
