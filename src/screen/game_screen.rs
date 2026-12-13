@@ -41,7 +41,7 @@ impl Screen for GameScreen {
         self.renderer
             .render_map(&mut self.game_state, ui.ctx(), &painter);
 
-        self.debug_renderer.ui(ui, &self.game_state);
+        self.debug_renderer.ui(ui, &mut self.game_state);
         None
     }
 }
