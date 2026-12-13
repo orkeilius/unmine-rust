@@ -57,7 +57,7 @@ impl GameMap {
             self.chunks
                 .insert(position, Rc::from(RefCell::new(new_chunck)));
             self.map_stat
-                .add_chuck_stat(&self.chunks[&position].borrow())
+                .add_chuck_stat(&self.chunks[&position].borrow());
         }
         Some(Rc::clone(&self.chunks[&position]))
     }
@@ -93,7 +93,7 @@ impl GameMap {
         self.set_cell_state(pos, CellState::Discovered)?;
         self.updated_chunck_rerender_queue
             .insert(pos.get_parent_chunk());
-        if (self.get_cell(pos).ok_or(MapError)?.is_mine()) {
+        if self.get_cell(pos).ok_or(MapError)?.is_mine() {
             return Ok(());
         }
 

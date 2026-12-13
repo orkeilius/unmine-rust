@@ -2,7 +2,7 @@ use crate::data::cell::{Cell, CellState};
 use crate::geometry::vector::chunk_2d_vec::Chunk2dVec;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position as _;
-use itertools::{Chunks, Itertools as _};
+use itertools::Itertools as _;
 use std::hash::{DefaultHasher, Hash as _, Hasher as _};
 
 pub const CHUNK_SIZE: usize = u8::MAX as usize + 1;
@@ -79,7 +79,7 @@ impl Chunk {
         float_hash < f64::from(*mine_density)
     }
     fn local_index(&self, pos: &Chunk2dVec) -> Option<usize> {
-        if (!self.is_in_local_bound(pos)) {
+        if !self.is_in_local_bound(pos) {
             return None;
         }
 

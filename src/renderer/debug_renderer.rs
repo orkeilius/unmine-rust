@@ -1,10 +1,9 @@
-use crate::data::chunk;
 use crate::data::game_state::GameState;
 
 pub struct DebugRenderer {}
 
 impl DebugRenderer {
-    pub fn ui(&self, ui: &mut egui::Ui, state: &mut GameState) {
+    pub fn ui(ui: &mut egui::Ui, state: &mut GameState) {
         ui.group(|ui| {
             ui.label(format!(
                 "Queued discovery : {}",

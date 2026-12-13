@@ -16,7 +16,7 @@ pub struct GameScreen {
     game_state: GameState,
 
     renderer: Renderer,
-    debug_renderer: DebugRenderer,
+    //debug_renderer: DebugRenderer,
 }
 
 impl Default for GameScreen {
@@ -24,7 +24,7 @@ impl Default for GameScreen {
         Self {
             game_state: GameState::new(Global2dVec::new(100000, 100000), 1, 0.09),
             renderer: Renderer::default(),
-            debug_renderer: DebugRenderer {},
+            //debug_renderer: DebugRenderer {},
         }
     }
 }
@@ -41,7 +41,7 @@ impl Screen for GameScreen {
         self.renderer
             .render_map(&mut self.game_state, ui.ctx(), &painter);
 
-        self.debug_renderer.ui(ui, &mut self.game_state);
+        DebugRenderer::ui(ui, &mut self.game_state);
         None
     }
 }

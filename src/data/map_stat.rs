@@ -1,5 +1,6 @@
 use crate::data::chunk::Chunk;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
+use num_traits::ToPrimitive as _;
 
 pub struct MapStat {
     size: Global2dVec,
@@ -35,19 +36,15 @@ impl MapStat {
 
     // return mine + non-generated chunk mines estimate
     pub fn get_nb_mines(&self) -> usize {
-        println!(
-            "MapStat get_nb_discovered_mines: {}/{}",
-            self.nb_mines,
-            (self.size.x as usize) * (self.size.y as usize)
-        );
-        let undiscovered_cell =
-            (self.size.x as usize) * (self.size.y as usize) - self.nb_generated_cell;
-        let estimate = ((undiscovered_cell as f64) * (self.mine_density as f64)) as usize;
+        let undiscovered_cell = self.size.surface() - self.nb_generated_cell;
+        let estimate = ((undiscovered_cell as f64) * (self.mine_density as f64))
+            .to_usize()
+            .expect("f32 to usize error");
         estimate + self.nb_mines
     }
 
     pub fn get_cell_to_discover(&self) -> usize {
-        let nb_cell = (self.size.x * self.size.y) as usize;
+        let nb_cell = self.size.surface();
         nb_cell - self.get_nb_mines()
     }
 }

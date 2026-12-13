@@ -16,6 +16,9 @@ impl Global2dVec {
             y: self.y.div_euclid(CHUNK_SIZE.cast_signed()),
         }
     }
+    pub fn surface(&self) -> usize {
+        (self.x.abs() * self.y.abs()) as usize
+    }
 }
 
 impl Sub for Global2dVec {
