@@ -2,6 +2,7 @@ use crate::data::chunk::Chunk;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use num_traits::ToPrimitive as _;
 
+#[derive(Debug, PartialEq)]
 pub struct MapStat {
     size: Global2dVec,
     mine_density: f32,
@@ -30,7 +31,7 @@ impl MapStat {
     pub fn get_nb_discovered_mines(&self) -> usize {
         self.nb_mines
     }
-    pub fn get_nb_discovered_cell(&self) -> usize {
+    pub fn get_nb_generated_cell(&self) -> usize {
         self.nb_generated_cell
     }
 
@@ -46,5 +47,53 @@ impl MapStat {
     pub fn get_cell_to_discover(&self) -> usize {
         let nb_cell = self.size.surface();
         nb_cell - self.get_nb_mines()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::geometry::vector::position::Position as _;
+
+    #[test]
+    fn new() {
+        let size = Global2dVec::new(50, 50);
+        let mine_density = 0.55;
+        let map = MapStat::new(size, mine_density);
+        assert_eq!(
+            map,
+            MapStat {
+                size,
+                nb_cell_discovered: 0,
+                nb_mines: 0,
+                mine_density: 0.55,
+                nb_generated_cell: 0
+            }
+        );
+    }
+
+    #[test]
+    fn get_nb_discovered_mines() {
+        let mut map = MapStat::new(Global2dVec::new(1000, 1000), 0.55);
+
+        assert_eq!(map.get_nb_discovered_mines(), 0);
+        map.nb_mines = 100;
+        assert_eq!(map.get_nb_discovered_mines(), 100);
+    }
+
+    #[test]
+    fn get_nb_discovered_cell() {
+        let mut map = MapStat::new(Global2dVec::new(1000, 1000), 0.55);
+
+        assert_eq!(map.get_nb_generated_cell(), 0);
+        map.nb_generated_cell = 100;
+        assert_eq!(map.get_nb_generated_cell(), 100);
+    }
+
+    #[test]
+    fn get_nb_mines() {
+        let map = MapStat::new(Global2dVec::new(1000, 1000), 0.50);
+
+        assert_eq!(map.get_nb_mines(), 500_000);
     }
 }
