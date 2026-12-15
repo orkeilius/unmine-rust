@@ -2,6 +2,7 @@ use crate::data::game_state::GameState;
 use crate::geometry::vector::global_2d_vec::Global2dVec;
 use crate::geometry::vector::position::Position as _;
 use crate::renderer::debug_renderer::DebugRenderer;
+use crate::renderer::game_ui_renderer::GameUiRenderer;
 use crate::renderer::screen_renderer::Renderer;
 use crate::screen::screen_state::{Screen, ScreenState};
 use eframe::Frame;
@@ -41,6 +42,7 @@ impl Screen for GameScreen {
         self.renderer
             .render_map(&mut self.game_state, ui.ctx(), &painter);
 
+        GameUiRenderer::ui(ui, &self.game_state);
         DebugRenderer::ui(ui, &mut self.game_state);
         None
     }
