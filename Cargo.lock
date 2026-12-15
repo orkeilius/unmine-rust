@@ -3758,6 +3758,7 @@ dependencies = [
  "egui_extras",
  "egui_kittest",
  "env_logger",
+ "itertools 0.14.0",
  "log",
  "num-traits",
  "parameterized",

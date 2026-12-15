@@ -17,6 +17,7 @@ egui_extras = { version = "0.37.0", default-features = false, features = ["image
 eframe = { version = "0.37.0", features = ["persistence"] }
 num-traits = "0.2.19"
 log = "0.4.35"
+itertools = "0.14.0"
 
 [dev-dependencies]
 egui_kittest = "0.37.0"

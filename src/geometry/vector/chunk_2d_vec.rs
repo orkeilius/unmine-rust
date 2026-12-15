@@ -30,14 +30,17 @@ impl Chunk2dVec {
             y: cell_position_of_chunk.y() + self.y() as isize,
         }
     }
+    pub fn area(&self) -> u16 {
+        self.x as u16 * self.y as u16
+    }
 }
 
 impl From<Global2dVec> for Chunk2dVec {
     fn from(global_position: Global2dVec) -> Self {
         Self::new(
-            u8::try_from(global_position.x.abs().rem_euclid(CHUNK_SIZE.cast_signed()))
+            u8::try_from(global_position.x.rem_euclid(CHUNK_SIZE.cast_signed()))
                 .expect("error converting to u8"),
-            u8::try_from(global_position.y.abs().rem_euclid(CHUNK_SIZE.cast_signed()))
+            u8::try_from(global_position.y.rem_euclid(CHUNK_SIZE.cast_signed()))
                 .expect("error converting to u8"),
         )
     }
@@ -85,8 +88,8 @@ mod test {
     #[parameterized(
         gx = { 0, 15, 256, 257, 512, -10, -256, -257 },
         gy = { 0, 30, 256, 258, 513, -20, -256, -258 },
-        expected_cx = { 0, 15, 0, 1, 0, 10, 0, 1 },
-        expected_cy = { 0, 30, 0, 2, 1, 20, 0, 2 }
+        expected_cx = { 0, 15, 0, 1, 0, 246, 0, 255 },
+        expected_cy = { 0, 30, 0, 2, 1, 236, 0, 254 }
     )]
     fn from_global_2d_vec(gx: isize, gy: isize, expected_cx: u8, expected_cy: u8) {
         let global = Global2dVec::new(gx, gy);
