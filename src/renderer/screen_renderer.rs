@@ -167,11 +167,10 @@ mod tests {
     use parameterized::parameterized;
 
     const DEFAULT_SIZE: isize = 1024;
-    const DEFAULT_SEED: u64 = 42;
     const ORIGIN: Global2dVec = Global2dVec { x: 0, y: 0 };
 
     fn create_state_with_size(size: isize, mine_density: f32) -> GameState {
-        GameState::new(Global2dVec::new(size, size), DEFAULT_SEED, mine_density)
+        GameState::new(Global2dVec::new(size, size), 42, mine_density)
     }
 
     fn create_state(mine_density: f32) -> GameState {

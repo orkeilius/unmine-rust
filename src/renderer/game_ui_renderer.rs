@@ -27,3 +27,33 @@ impl GameUiRenderer {
             });
     }
 }
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::geometry::vector::global_2d_vec::Global2dVec;
+    use crate::geometry::vector::position::Position as _;
+    use egui::accesskit::Role;
+    use egui_kittest::Harness;
+    use egui_kittest::kittest::{NodeT as _, Queryable as _};
+
+    #[test]
+    fn ui() {
+        let state = GameState::new(Global2dVec::new(10, 10), 1, 0.5);
+
+        let mut harness = Harness::new_ui_state(
+            |ui: &mut Ui, state: &mut GameState| {
+                GameUiRenderer::ui(ui, state);
+            },
+            state,
+        );
+        harness.run();
+
+        let progress_bar = harness.get_by_role(Role::ProgressIndicator);
+        assert_eq!(progress_bar.accesskit_node().numeric_value(), Some(0.));
+
+        harness.state_mut().map.map_stat.nb_cell_discovered = 23;
+        harness.run();
+        let progress_bar = harness.get_by_role(Role::ProgressIndicator);
+        assert_eq!(progress_bar.accesskit_node().numeric_value(), Some(46.));
+    }
+}
