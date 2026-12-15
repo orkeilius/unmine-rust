@@ -30,7 +30,7 @@ impl Chunk2dVec {
             y: cell_position_of_chunk.y() + self.y() as isize,
         }
     }
-    pub fn dot_product(&self) -> u16 {
+    pub fn area(&self) -> u16 {
         self.x as u16 * self.y as u16
     }
 }

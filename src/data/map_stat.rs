@@ -28,7 +28,7 @@ impl MapStat {
         self.nb_mines += chunk.nb_mines as usize;
     }
 
-    pub fn get_nb_discovered_mines(&self) -> usize {
+    pub fn get_nb_generated_mines(&self) -> usize {
         self.nb_mines
     }
     pub fn get_nb_generated_cell(&self) -> usize {
@@ -37,7 +37,7 @@ impl MapStat {
 
     // return mine + non-generated chunk mines estimate
     pub fn get_nb_mines(&self) -> usize {
-        let undiscovered_cell = self.size.surface() - self.nb_generated_cell;
+        let undiscovered_cell = self.size.area().saturating_sub(self.nb_generated_cell);
         let estimate = ((undiscovered_cell as f64) * (self.mine_density as f64))
             .to_usize()
             .expect("f32 to usize error");
@@ -45,8 +45,8 @@ impl MapStat {
     }
 
     pub fn get_cell_to_discover(&self) -> usize {
-        let nb_cell = self.size.surface();
-        nb_cell - self.get_nb_mines()
+        let nb_cell = self.size.area();
+        nb_cell.saturating_sub(self.get_nb_mines())
     }
 }
 
@@ -76,9 +76,9 @@ mod tests {
     fn get_nb_discovered_mines() {
         let mut map = MapStat::new(Global2dVec::new(1000, 1000), 0.55);
 
-        assert_eq!(map.get_nb_discovered_mines(), 0);
+        assert_eq!(map.get_nb_generated_mines(), 0);
         map.nb_mines = 100;
-        assert_eq!(map.get_nb_discovered_mines(), 100);
+        assert_eq!(map.get_nb_generated_mines(), 100);
     }
 
     #[test]

@@ -48,12 +48,8 @@ impl GameMap {
         }
     }
     pub fn get_chunk(&mut self, position: Global2dVec) -> Option<Rc<RefCell<Chunk>>> {
-        if !self.is_in_bounds(&position) {
-            return None;
-        }
-
         if !self.chunks.contains_key(&position) {
-            let new_chunck = self.generate_chunk(position);
+            let new_chunck = self.generate_chunk(position)?;
             self.chunks
                 .insert(position, Rc::from(RefCell::new(new_chunck)));
             self.map_stat
@@ -61,12 +57,21 @@ impl GameMap {
         }
         Some(Rc::clone(&self.chunks[&position]))
     }
-    fn generate_chunk(&self, position: Global2dVec) -> Chunk {
+    fn generate_chunk(&self, position: Global2dVec) -> Option<Chunk> {
         let chunk_size = Chunk2dVec::new(
             Self::chunk_size_1d(position.x, self.size.x),
             Self::chunk_size_1d(position.y, self.size.y),
         );
-        Chunk::new(chunk_size, &position, &self.mine_density, &self.seed)
+
+        if chunk_size.x == 0 || chunk_size.y == 0 {
+            return None;
+        }
+        Some(Chunk::new(
+            chunk_size,
+            &position,
+            &self.mine_density,
+            &self.seed,
+        ))
     }
 
     /// Number of cells in the chunk along one axis, minus one.
@@ -248,12 +253,16 @@ mod tests {
     fn chunk_size_is_trimmed_on_both_map_edges() {
         let map = GameMap::new(Global2dVec::new(20, 20), 0, 0.0);
 
-        let negative_chunk = map.generate_chunk(Global2dVec::new(-1, -1));
+        let negative_chunk = map
+            .generate_chunk(Global2dVec::new(-1, -1))
+            .expect("no negative chunk");
         assert_eq!(negative_chunk.size, Chunk2dVec::new(8, 8));
         assert_eq!(negative_chunk.offset, Chunk2dVec::new(247, 247));
         assert_eq!(negative_chunk.table.len(), 9 * 9);
 
-        let positive_chunk = map.generate_chunk(Global2dVec::new(0, 0));
+        let positive_chunk = map
+            .generate_chunk(Global2dVec::new(0, 0))
+            .expect("no positive chunk");
         assert_eq!(positive_chunk.size, Chunk2dVec::new(10, 10));
         assert_eq!(positive_chunk.offset, Chunk2dVec::new(0, 0));
         assert_eq!(positive_chunk.table.len(), 11 * 11);
@@ -318,5 +327,24 @@ mod tests {
     )]
     fn is_in_bounds_1d(pos: isize, size: isize, expected: bool) {
         assert_eq!(GameMap::is_in_bound_1d(pos, size), expected);
+    }
+
+    mod get_chunk {
+        use super::*;
+
+        #[parameterized(
+            pos_x = {0,-1,1,0,0,1},
+            pos_y = {0,0,1,2,0,0},
+            size = {10,10,10,10,512,512},
+            expected={true,true,false,false,true,false}
+        )]
+        fn bound_check(pos_x: isize, pos_y: isize, size: isize, expected: bool) {
+            let mut map = GameMap::new(Global2dVec::new(size, size), 0, 1.0);
+            let pos = Global2dVec::new(pos_x, pos_y);
+
+            let output = map.get_chunk(pos);
+
+            assert_eq!(output.is_some(), expected);
+        }
     }
 }
